@@ -1,0 +1,296 @@
+<?php
+use App\Services\Wims\WimsRoleService;
+
+$activeTag  = $_SESSION['active_tag'] ?? 'WimsDashboard';
+$userName   = $_SESSION['name'] ?? $_SESSION['username'] ?? $_SESSION['user_name'] ?? 'User';
+$roleLabel  = WimsRoleService::roleLabel();
+$standalone = WimsRoleService::isStandaloneWimsUser();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><?= esc($title ?? 'WIMS - Warehouse Inventory Management System') ?></title>
+    <link href="<?= base_url('assets/plugins/global/plugins.bundle.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/css/style.bundle.css') ?>" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --wims-sidebar-bg: #0f172a;
+            --wims-sidebar-hover: #1e293b;
+            --wims-accent: #3b82f6;
+            --wims-bg: #f1f5f9;
+            --wims-sidebar-w: 256px;
+        }
+        body {
+            background-color: var(--wims-bg);
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            margin: 0;
+        }
+        .wims-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+        .wims-sidebar {
+            width: var(--wims-sidebar-w);
+            background: var(--wims-sidebar-bg);
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1040;
+            transition: transform 0.25s ease;
+        }
+        .wims-brand {
+            padding: 1.25rem 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .wims-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .wims-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0.75rem;
+        }
+        .wims-nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            padding: 0.5rem 0.75rem 0.35rem;
+            font-weight: 700;
+        }
+        .wims-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.92rem;
+            margin-bottom: 0.2rem;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .wims-nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+        .wims-nav-link:hover {
+            background: var(--wims-sidebar-hover);
+            color: #ffffff;
+        }
+        .wims-nav-link.active {
+            background: var(--wims-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+        }
+        .wims-nav-link.active i {
+            color: #ffffff;
+        }
+        .wims-sidebar-footer {
+            padding: 0.9rem 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .wims-main {
+            flex: 1;
+            margin-left: var(--wims-sidebar-w);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .wims-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .wims-content {
+            flex: 1;
+            padding: 1.5rem;
+        }
+        .wims-footer {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .wims-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 1035;
+        }
+        .wims-backdrop.show {
+            display: block;
+        }
+        .card {
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            border-radius: 10px;
+        }
+        @media (max-width: 991.98px) {
+            .wims-sidebar {
+                transform: translateX(-100%);
+            }
+            .wims-sidebar.open {
+                transform: translateX(0);
+            }
+            .wims-main {
+                margin-left: 0;
+            }
+            .wims-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wims-shell">
+    <div id="wimsBackdrop" class="wims-backdrop"></div>
+
+    <!-- Dedicated WIMS Sidebar -->
+    <aside id="wimsSidebar" class="wims-sidebar">
+        <div class="wims-brand">
+            <span class="wims-brand-icon"><i class="fas fa-warehouse"></i></span>
+            <div>
+                <div class="fw-bolder text-white fs-5 lh-1">WIMS</div>
+                <div class="text-muted" style="font-size: 11px;">Warehouse &amp; Rack Suite</div>
+            </div>
+        </div>
+
+        <nav class="wims-nav">
+            <div class="wims-nav-label">Operations</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsDashboard' ? 'active' : '' ?>" href="<?= base_url('wims') ?>">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsMap' ? 'active' : '' ?>" href="<?= base_url('wims/map') ?>">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Visual Map &amp; Elevation</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsInventory' ? 'active' : '' ?>" href="<?= base_url('wims/inventory') ?>">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory &amp; Ledger</span>
+            </a>
+
+            <div class="wims-nav-label mt-3">Configuration</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsStructure' ? 'active' : '' ?>" href="<?= base_url('wims/structure') ?>">
+                <i class="fas fa-cubes"></i>
+                <span>Warehouses &amp; Racks</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsProducts' ? 'active' : '' ?>" href="<?= base_url('wims/products') ?>">
+                <i class="fas fa-barcode"></i>
+                <span>Products &amp; SKUs</span>
+            </a>
+
+            <div class="wims-nav-label mt-3">Compliance</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafety' ? 'active' : '' ?>" href="<?= base_url('wims/safety') ?>">
+                <i class="fas fa-shield-alt"></i>
+                <span>Rack Safety</span>
+            </a>
+        </nav>
+
+        <div class="wims-sidebar-footer">
+            <div class="fw-semibold text-white text-truncate"><?= esc($userName) ?></div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="badge bg-primary bg-opacity-25 text-info"><?= esc($roleLabel) ?></span>
+                <a href="<?= base_url('Login/logout') ?>" class="text-danger text-decoration-none fw-semibold">Sign out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="wims-main">
+        <header class="wims-topbar">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <button type="button" id="wimsMobileToggle" class="btn btn-sm btn-light d-lg-none">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <nav aria-label="breadcrumb" class="d-none d-sm-block">
+                    <ol class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 mb-0">
+                        <?= $this->renderSection('breadcrumb_title_li') ?>
+                    </ol>
+                </nav>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge badge-light-primary d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="fas fa-user-shield fs-8"></i> <?= esc($roleLabel) ?>
+                </span>
+                <?php if (!$standalone): ?>
+                    <a href="<?= base_url('Dashboard') ?>" class="btn btn-sm btn-light-dark">
+                        <i class="fas fa-arrow-left me-1"></i> Back to ALERT
+                    </a>
+                <?php endif; ?>
+            </div>
+        </header>
+
+        <main class="wims-content">
+            <div class="container-fluid px-0">
+                <?= $this->renderSection('main_body') ?>
+            </div>
+        </main>
+
+        <footer class="wims-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>WIMS &mdash; Warehouse &amp; Rack Management System</span>
+            <span>Unitglo Solutions</span>
+        </footer>
+    </div>
+</div>
+
+<?= $this->renderSection('modals_section') ?>
+
+<script src="<?= base_url('assets/plugins/global/plugins.bundle.js') ?>"></script>
+<script>
+(function() {
+    const sidebar = document.getElementById('wimsSidebar');
+    const backdrop = document.getElementById('wimsBackdrop');
+    const toggle = document.getElementById('wimsMobileToggle');
+    function closeDrawer() {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('show');
+    }
+    if (toggle) {
+        toggle.addEventListener('click', function() {
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        });
+    }
+    if (backdrop) {
+        backdrop.addEventListener('click', closeDrawer);
+    }
+})();
+</script>
+<?= $this->renderSection('javascript_section') ?>
+</body>
+</html>

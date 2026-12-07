@@ -102,6 +102,9 @@ class Map extends WimsBaseController
 
     public function saveLayout()
     {
+        if (!\App\Services\Wims\WimsRoleService::canManageStructure()) {
+            return $this->response->setStatusCode(403)->setJSON(['error' => 'Permission denied']);
+        }
         $payload = $this->request->getJSON(true);
         $items = $payload['racks'] ?? [];
         if (!is_array($items)) {
@@ -121,3 +124,4 @@ class Map extends WimsBaseController
         return $this->response->setJSON(['status' => 'ok']);
     }
 }
+

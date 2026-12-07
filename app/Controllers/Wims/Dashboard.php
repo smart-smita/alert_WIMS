@@ -89,6 +89,9 @@ class Dashboard extends WimsBaseController
 
     public function seedDemo()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canManageStructure())) {
+            return $resp;
+        }
         $seeded = (new WimsSchemaService($this->db))->seedDemoIfEmpty($this->wimsUserId(), $this->wimsUserName());
         if ($seeded) {
             return redirect()->to(base_url('wims'))->with('success', 'Demo warehouse, racks, positions, products, and sample stock loaded.');
@@ -97,3 +100,4 @@ class Dashboard extends WimsBaseController
         return redirect()->to(base_url('wims'))->with('info', 'Warehouses already exist; demo seed skipped.');
     }
 }
+

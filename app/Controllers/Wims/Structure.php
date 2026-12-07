@@ -40,6 +40,9 @@ class Structure extends WimsBaseController
 
     public function storeWarehouse()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canManageStructure())) {
+            return $resp;
+        }
         $code = strtoupper(trim((string) $this->request->getPost('warehouse_code')));
         $name = trim((string) $this->request->getPost('warehouse_name'));
         if ($code === '' || $name === '') {
@@ -70,6 +73,9 @@ class Structure extends WimsBaseController
 
     public function storeZone()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canManageStructure())) {
+            return $resp;
+        }
         $whId = (int) $this->request->getPost('warehouse_id');
         $code = strtoupper(trim((string) $this->request->getPost('zone_code')));
         $name = trim((string) $this->request->getPost('zone_name'));
@@ -92,6 +98,9 @@ class Structure extends WimsBaseController
 
     public function storeRack()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canManageStructure())) {
+            return $resp;
+        }
         $whId = (int) $this->request->getPost('warehouse_id');
         try {
             (new RackGeneratorService($this->db))->createRackWithPositions($this->request->getPost());
@@ -101,3 +110,4 @@ class Structure extends WimsBaseController
         }
     }
 }
+

@@ -118,3 +118,4 @@ class RackGeneratorService
         return $rackId;
     }
 }
+

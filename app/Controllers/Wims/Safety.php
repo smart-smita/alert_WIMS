@@ -42,6 +42,9 @@ class Safety extends WimsBaseController
 
     public function store()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canReportSafety())) {
+            return $resp;
+        }
         $whId     = (int) $this->request->getPost('warehouse_id');
         $rackId   = (int) $this->request->getPost('rack_id');
         $posId    = (int) ($this->request->getPost('position_id') ?: 0);
@@ -88,6 +91,9 @@ class Safety extends WimsBaseController
 
     public function clear(int $inspectionId)
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canClearSafety(), 'Only Warehouse Managers or Admins can clear safety blocks.')) {
+            return $resp;
+        }
         $row = $this->db->table('wims_rack_inspections')->where('id', $inspectionId)->get()->getRowArray();
         if (!$row) {
             return redirect()->back()->with('error', 'Inspection record not found.');
@@ -129,3 +135,4 @@ class Safety extends WimsBaseController
         return redirect()->to(base_url('wims/safety?warehouse_id=' . $row['warehouse_id']))->with('success', 'Safety finding verified and cleared.');
     }
 }
+

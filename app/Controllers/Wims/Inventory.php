@@ -59,6 +59,9 @@ class Inventory extends WimsBaseController
 
     public function receive()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canTransactInventory())) {
+            return $resp;
+        }
         try {
             (new StockLedgerService($this->db))->receive($this->request->getPost(), $this->wimsUserId(), $this->wimsUserName());
             return redirect()->back()->with('success', 'Stock received and ledger recorded.');
@@ -69,6 +72,9 @@ class Inventory extends WimsBaseController
 
     public function transfer()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canTransactInventory())) {
+            return $resp;
+        }
         try {
             (new StockLedgerService($this->db))->transfer($this->request->getPost(), $this->wimsUserId(), $this->wimsUserName());
             return redirect()->back()->with('success', 'Internal transfer completed and ledger recorded.');
@@ -79,6 +85,9 @@ class Inventory extends WimsBaseController
 
     public function dispatch()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canTransactInventory())) {
+            return $resp;
+        }
         try {
             (new StockLedgerService($this->db))->dispatch($this->request->getPost(), $this->wimsUserId(), $this->wimsUserName());
             return redirect()->back()->with('success', 'Outbound dispatch completed and ledger recorded.');

@@ -236,3 +236,4 @@ class WimsSchemaService
         return true;
     }
 }
+

@@ -260,3 +260,4 @@ class StockLedgerService
             ->update(['position_status' => $newStatus]);
     }
 }
+

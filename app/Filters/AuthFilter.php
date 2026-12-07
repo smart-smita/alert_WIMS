@@ -75,6 +75,15 @@ class AuthFilter implements FilterInterface
             return null; // Admin flag bypasses all role restrictions
         }
 
+        // Dedicated WIMS route access check (does not alter any ALERT module flow)
+        if (strtolower($seg0) === 'wims') {
+            if (!\App\Services\Wims\WimsRoleService::canViewWims()) {
+                $session->setFlashdata('access_denied_message', 'You do not have permission to access Warehouse (WIMS).');
+                return redirect()->to(base_url("NoAccess"));
+            }
+            return null;
+        }
+
         // 2. If route requires role(s), check permissions
         if ($arguments) {
             $normalized_role_under = str_replace(' ', '_', $role);

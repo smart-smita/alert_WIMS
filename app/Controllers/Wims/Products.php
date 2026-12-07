@@ -23,6 +23,9 @@ class Products extends WimsBaseController
 
     public function store()
     {
+        if ($resp = $this->denyUnless(\App\Services\Wims\WimsRoleService::canManageProducts())) {
+            return $resp;
+        }
         $sku  = strtoupper(trim((string) $this->request->getPost('sku')));
         $name = trim((string) $this->request->getPost('product_name'));
         if ($sku === '' || $name === '') {
@@ -54,3 +57,4 @@ class Products extends WimsBaseController
         return redirect()->to(base_url('wims/products'))->with('success', "Product {$sku} created.");
     }
 }
+

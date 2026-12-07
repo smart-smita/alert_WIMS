@@ -1,4 +1,4 @@
-<?= $this->extend('Layout/base_admin') ?>
+<?= $this->extend('Wims/layout') ?>
 
 <?= $this->section('breadcrumb_title_li') ?>
 <li class="breadcrumb-item text-muted"><a href="<?= base_url('wims') ?>" class="text-muted text-hover-primary">WIMS</a></li>
@@ -115,3 +115,4 @@
     </div>
 </div>
 <?= $this->endSection() ?>
+

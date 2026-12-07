@@ -612,6 +612,7 @@
 								</div>
 
 								<!-- Warehouse Inventory Management System (WIMS) -->
+								<?php if (\App\Services\Wims\WimsRoleService::canViewWims()): ?>
 								<div data-kt-menu-trigger="click" class="menu-item menu-accordion <?= ($_SESSION['active_btn'] ?? '') == 'WIMS' ? 'here show' : '' ?>">
 									<span class="menu-link">
 										<span class="menu-icon">
@@ -659,6 +660,7 @@
 										</div>
 									</div>
 								</div>
+								<?php endif; ?>
 
 								<!-- Reports Section -->
 								<?php if (in_array($_SESSION['role'], ['admin', 'super_admin', 'Super admin', 'Auditor', 'Higher authority', 'highter_authority'])): ?>
