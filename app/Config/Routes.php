@@ -257,6 +257,21 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('roles/permissions/(:num)', 'Roles::updatePermissions/$1', ['filter' => 'wims_permit:roles.role.update']);
 
     $routes->get('audit-logs', 'AuditLogs::index', ['filter' => 'wims_permit:audit.log.view']);
+
+    $routes->get('warehouse-categories', 'WarehouseCategories::index', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->post('warehouse-categories/store', 'WarehouseCategories::store', ['filter' => 'wims_permit:warehouses.warehouse.create']);
+    $routes->post('warehouse-categories/update/(:num)', 'WarehouseCategories::update/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+
+    $routes->get('warehouses', 'Warehouses::index', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->get('warehouses/create', 'Warehouses::createForm', ['filter' => 'wims_permit:warehouses.warehouse.create']);
+    $routes->post('warehouses/store', 'Warehouses::store', ['filter' => 'wims_permit:warehouses.warehouse.create']);
+    $routes->get('warehouses/edit/(:num)', 'Warehouses::editForm/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/update/(:num)', 'Warehouses::update/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->get('warehouses/view/(:num)', 'Warehouses::view/$1', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->post('warehouses/measurements/(:num)', 'Warehouses::saveMeasurements/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/load-limits/(:num)', 'Warehouses::saveLoadLimits/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/documents/(:num)', 'Warehouses::uploadDocument/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/deactivate/(:num)', 'Warehouses::deactivate/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
 });
 
 // WIMS REST API v1
@@ -280,6 +295,17 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->get('permissions', 'RolesController::permissions', ['filter' => 'wims_permit:permissions.permission.view']);
 
     $routes->get('audit-logs', 'AuditLogsController::index', ['filter' => 'wims_permit:audit.log.view']);
+
+    $routes->get('warehouse-categories', 'WarehousesController::categories', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->post('warehouse-categories', 'WarehousesController::createCategory', ['filter' => 'wims_permit:warehouses.warehouse.create']);
+    $routes->get('warehouses', 'WarehousesController::index', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->post('warehouses', 'WarehousesController::create', ['filter' => 'wims_permit:warehouses.warehouse.create']);
+    $routes->get('warehouses/(:num)', 'WarehousesController::show/$1', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->put('warehouses/(:num)', 'WarehousesController::update/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/(:num)/deactivate', 'WarehousesController::deactivate/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/(:num)/measurements', 'WarehousesController::saveMeasurements/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/(:num)/load-limits', 'WarehousesController::saveLoadLimits/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->get('warehouses/(:num)/capacity', 'WarehousesController::capacity/$1', ['filter' => 'wims_permit:warehouses.warehouse.view']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
