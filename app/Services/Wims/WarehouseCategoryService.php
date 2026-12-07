@@ -84,3 +84,4 @@ final class WarehouseCategoryService
         $this->db->transCommit();
     }
 }
+

@@ -43,3 +43,4 @@ class WarehouseCategories extends BaseController
         }
     }
 }
+

@@ -137,3 +137,4 @@ class WarehousesController extends BaseController
         ]);
     }
 }
+

@@ -13,3 +13,4 @@ class WarehouseDocumentModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'file_id', 'doc_type', 'title', 'notes', 'uploaded_by', 'created_at'];
 }
+

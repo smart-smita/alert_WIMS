@@ -103,3 +103,4 @@ final class WimsWarehouseMasterTest extends CIUnitTestCase
         $svc->deleteOrDeactivate($whId, $ctx);
     }
 }
+

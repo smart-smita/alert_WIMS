@@ -272,6 +272,16 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('warehouses/load-limits/(:num)', 'Warehouses::saveLoadLimits/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('warehouses/documents/(:num)', 'Warehouses::uploadDocument/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('warehouses/deactivate/(:num)', 'Warehouses::deactivate/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+
+    $routes->get('locations', 'Locations::tree', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->post('locations/zone', 'Locations::storeZone', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('locations/aisle', 'Locations::storeAisle', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('locations/rack-row', 'Locations::storeRackRow', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('locations/generate-rack', 'Locations::generateRack', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->get('locations/rack/(:num)', 'Locations::rackDetail/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('locations/labels/(:num)', 'Locations::labels/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('locations/position', 'Locations::positionDetail', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('locations/position/(:segment)', 'Locations::positionDetail/$1', ['filter' => 'wims_permit:racks.rack.view']);
 });
 
 // WIMS REST API v1
@@ -306,6 +316,13 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('warehouses/(:num)/measurements', 'WarehousesController::saveMeasurements/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('warehouses/(:num)/load-limits', 'WarehousesController::saveLoadLimits/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->get('warehouses/(:num)/capacity', 'WarehousesController::capacity/$1', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+
+    $routes->get('warehouses/(:num)/tree', 'LocationsController::tree/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->post('zones', 'LocationsController::createZone', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('aisles', 'LocationsController::createAisle', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('rack-rows', 'LocationsController::createRackRow', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->post('racks/generate', 'LocationsController::generateRack', ['filter' => 'wims_permit:racks.rack.create']);
+    $routes->get('search/locate/(:segment)', 'LocationsController::locate/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.rack.view']]);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

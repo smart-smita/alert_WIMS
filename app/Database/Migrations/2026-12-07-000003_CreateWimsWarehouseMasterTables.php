@@ -154,3 +154,4 @@ class CreateWimsWarehouseMasterTables extends Migration
         $this->forge->dropTable('wims_warehouse_categories', true);
     }
 }
+

@@ -17,3 +17,4 @@ class WarehouseMeasurementModel extends Model
         'area_unit', 'storage_volume', 'volume_unit', 'updated_by', 'updated_at',
     ];
 }
+

@@ -68,3 +68,4 @@ final class UnitConverter
         return number_format((float) $a, $scale, '.', '');
     }
 }
+

@@ -212,6 +212,10 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-tags"></i>
                 <span>Categories</span>
             </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsHierarchy' ? 'active' : '' ?>" href="<?= base_url('wims/locations') ?>">
+                <i class="fas fa-sitemap"></i>
+                <span>Location Hierarchy</span>
+            </a>
             <a class="wims-nav-link <?= $activeTag === 'WimsStructure' ? 'active' : '' ?>" href="<?= base_url('wims/structure') ?>">
                 <i class="fas fa-cubes"></i>
                 <span>Warehouses &amp; Racks</span>

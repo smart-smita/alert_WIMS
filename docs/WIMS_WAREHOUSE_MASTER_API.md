@@ -12,3 +12,4 @@ All endpoints require `wims_auth`, `wims_tenant`, and `wims_permit:<code>`. `com
 - `POST /api/v1/warehouses/{id}/measurements` (`warehouses.warehouse.update`)
 - `POST /api/v1/warehouses/{id}/load-limits` (`warehouses.warehouse.update`) — Requires `approved_by_name` and `approval_reference`
 - `GET /api/v1/warehouses/{id}/capacity` (`warehouses.warehouse.view`)
+

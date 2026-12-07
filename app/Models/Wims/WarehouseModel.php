@@ -18,3 +18,4 @@ class WarehouseModel extends Model
         'total_capacity_pallets', 'status', 'created_by', 'created_at', 'updated_at',
     ];
 }
+

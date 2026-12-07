@@ -13,3 +13,4 @@ class WarehouseCategoryModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'code', 'name', 'description', 'is_default', 'status', 'created_at', 'updated_at'];
 }
+

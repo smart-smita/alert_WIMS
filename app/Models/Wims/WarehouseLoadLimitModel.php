@@ -17,3 +17,4 @@ class WarehouseLoadLimitModel extends Model
         'approved_by_name', 'approval_reference', 'approved_at', 'updated_by', 'updated_at',
     ];
 }
+

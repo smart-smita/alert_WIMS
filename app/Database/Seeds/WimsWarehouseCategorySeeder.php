@@ -47,3 +47,4 @@ class WimsWarehouseCategorySeeder extends Seeder
         }
     }
 }
+

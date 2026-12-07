@@ -16,5 +16,10 @@ final class WimsStatus
     public const AUDIT_DENIED     = 'denied';
     public const AUDIT_LOGIN      = 'login';
     public const AUDIT_LOGOUT     = 'logout';
+
+    public const INSPECTION_VALID    = 'valid';
+    public const INSPECTION_DUE_SOON = 'due_soon';
+    public const INSPECTION_OVERDUE  = 'overdue';
+    public const INSPECTION_BLOCKED  = 'blocked';
 }
 

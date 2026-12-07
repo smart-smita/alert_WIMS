@@ -13,3 +13,4 @@ class WimsFileModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'disk_path', 'original_name', 'mime_type', 'size_bytes', 'uploaded_by', 'created_at'];
 }
+
