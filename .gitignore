@@ -1,0 +1,12 @@
+.DS_Store
+**/.DS_Store
+error_log
+webhook.log
+writable/cache/*
+!writable/cache/index.html
+writable/logs/*
+!writable/logs/index.html
+writable/session/*
+!writable/session/index.html
+writable/debugbar/*
+uploads/
