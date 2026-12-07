@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Database\Seeds;
+
+use App\Libraries\Wims\WimsStatus;
+use CodeIgniter\Database\Seeder;
+
+class WimsSecuritySeeder extends Seeder
+{
+    public function run(): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+
+        $permissions = [
+            ['companies.company.view', 'companies', 'company', 'view', 'View companies'],
+            ['companies.company.create', 'companies', 'company', 'create', 'Create companies'],
+            ['companies.company.update', 'companies', 'company', 'update', 'Update companies'],
+            ['companies.company.deactivate', 'companies', 'company', 'deactivate', 'Deactivate companies'],
+
+            ['users.user.view', 'users', 'user', 'view', 'View users'],
+            ['users.user.create', 'users', 'user', 'create', 'Create users'],
+            ['users.user.update', 'users', 'user', 'update', 'Update users'],
+            ['users.user.deactivate', 'users', 'user', 'deactivate', 'Deactivate users'],
+
+            ['roles.role.view', 'roles', 'role', 'view', 'View roles and permissions'],
+            ['roles.role.update', 'roles', 'role', 'update', 'Edit role permissions'],
+            ['permissions.permission.view', 'permissions', 'permission', 'view', 'View permission catalog'],
+
+            ['audit.log.view', 'audit', 'log', 'view', 'View audit logs'],
+
+            ['warehouses.warehouse.view', 'warehouses', 'warehouse', 'view', 'View warehouses'],
+            ['warehouses.warehouse.create', 'warehouses', 'warehouse', 'create', 'Create warehouses'],
+            ['warehouses.warehouse.update', 'warehouses', 'warehouse', 'update', 'Update warehouses'],
+            ['racks.rack.view', 'racks', 'rack', 'view', 'View racks and map'],
+            ['racks.rack.create', 'racks', 'rack', 'create', 'Create racks'],
+            ['racks.safety.clear', 'racks', 'safety', 'clear', 'Clear rack safety block'],
+
+            ['products.product.view', 'products', 'product', 'view', 'View products'],
+            ['products.product.create', 'products', 'product', 'create', 'Create products'],
+            ['products.product.update', 'products', 'product', 'update', 'Update products'],
+
+            ['inventory.stock.view', 'inventory', 'stock', 'view', 'View stock balances and ledger'],
+            ['inventory.receipt.create', 'inventory', 'receipt', 'create', 'Receive stock'],
+            ['inventory.transfer.create', 'inventory', 'transfer', 'create', 'Transfer stock'],
+            ['inventory.dispatch.create', 'inventory', 'dispatch', 'create', 'Dispatch stock'],
+            ['inventory.adjustment.create', 'inventory', 'adjustment', 'create', 'Request stock adjustment'],
+            ['inventory.adjustment.approve', 'inventory', 'adjustment', 'approve', 'Approve stock adjustment'],
+        ];
+
+        $permIds = [];
+        foreach ($permissions as [$code, $mod, $res, $act, $desc]) {
+            $existing = $this->db->table('wims_permissions')->where('code', $code)->get()->getRowArray();
+            if ($existing) {
+                $permIds[$code] = (int) $existing['id'];
+            } else {
+                $this->db->table('wims_permissions')->insert([
+                    'code'        => $code,
+                    'module'      => $mod,
+                    'resource'    => $res,
+                    'action'      => $act,
+                    'description' => $desc,
+                    'created_at'  => $now,
+                ]);
+                $permIds[$code] = (int) $this->db->insertID();
+            }
+        }
+
+        $roles = [
+            ['super_admin', 'Super Admin', 1, 0, array_keys($permIds)],
+            ['company_admin', 'Company Admin', 1, 0, array_values(array_filter(array_keys($permIds), static fn (string $c): bool => !str_starts_with($c, 'companies.company.create') && !str_starts_with($c, 'companies.company.deactivate')))],
+            ['warehouse_manager', 'Warehouse Manager', 1, 0, [
+                'users.user.view', 'roles.role.view', 'audit.log.view',
+                'warehouses.warehouse.view', 'warehouses.warehouse.create', 'warehouses.warehouse.update',
+                'racks.rack.view', 'racks.rack.create', 'racks.safety.clear',
+                'products.product.view', 'products.product.create', 'products.product.update',
+                'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create',
+                'inventory.dispatch.create', 'inventory.adjustment.approve',
+            ]],
+            ['supervisor', 'Supervisor', 1, 0, [
+                'warehouses.warehouse.view', 'racks.rack.view',
+                'products.product.view', 'products.product.create',
+                'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
+            ]],
+            ['inventory_executive', 'Inventory Executive', 1, 0, [
+                'warehouses.warehouse.view', 'racks.rack.view',
+                'products.product.view', 'products.product.create', 'products.product.update',
+                'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.adjustment.create',
+            ]],
+            ['hr_manager', 'HR Manager', 1, 0, ['users.user.view', 'users.user.create', 'users.user.update']],
+            ['operator', 'Operator', 1, 0, [
+                'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view',
+                'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
+            ]],
+            ['auditor', 'Auditor', 1, 1, [
+                'companies.company.view', 'users.user.view', 'roles.role.view', 'permissions.permission.view',
+                'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view', 'inventory.stock.view',
+            ]],
+        ];
+
+        foreach ($roles as [$code, $name, $isSystem, $isReadOnly, $rolePerms]) {
+            $existing = $this->db->table('wims_roles')->where('company_id', 0)->where('code', $code)->get()->getRowArray();
+            if ($existing) {
+                $roleId = (int) $existing['id'];
+            } else {
+                $this->db->table('wims_roles')->insert([
+                    'company_id'   => 0,
+                    'code'         => $code,
+                    'name'         => $name,
+                    'is_system'    => $isSystem,
+                    'is_read_only' => $isReadOnly,
+                    'status'       => WimsStatus::ACTIVE,
+                    'created_at'   => $now,
+                    'updated_at'   => $now,
+                ]);
+                $roleId = (int) $this->db->insertID();
+            }
+
+            foreach ($rolePerms as $permCode) {
+                if (!isset($permIds[$permCode])) {
+                    continue;
+                }
+                $exists = $this->db->table('wims_role_permissions')
+                    ->where('role_id', $roleId)
+                    ->where('permission_id', $permIds[$permCode])
+                    ->countAllResults();
+                if ($exists === 0) {
+                    $this->db->table('wims_role_permissions')->insert([
+                        'role_id'       => $roleId,
+                        'permission_id' => $permIds[$permCode],
+                        'created_at'    => $now,
+                    ]);
+                }
+            }
+        }
+    }
+}
+

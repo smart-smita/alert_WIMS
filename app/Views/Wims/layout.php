@@ -218,6 +218,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-shield-alt"></i>
                 <span>Rack Safety</span>
             </a>
+
+            <div class="wims-nav-label mt-3">Security &amp; Tenancy</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsCompanies' ? 'active' : '' ?>" href="<?= base_url('wims/companies') ?>">
+                <i class="fas fa-building"></i>
+                <span>Companies</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsUsers' ? 'active' : '' ?>" href="<?= base_url('wims/users') ?>">
+                <i class="fas fa-users"></i>
+                <span>Users &amp; Scopes</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsRoles' ? 'active' : '' ?>" href="<?= base_url('wims/roles') ?>">
+                <i class="fas fa-user-lock"></i>
+                <span>Roles &amp; Permissions</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsAuditLogs' ? 'active' : '' ?>" href="<?= base_url('wims/audit-logs') ?>">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Audit Logs</span>
+            </a>
         </nav>
 
         <div class="wims-sidebar-footer">
@@ -294,3 +312,4 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
 <?= $this->renderSection('javascript_section') ?>
 </body>
 </html>
+

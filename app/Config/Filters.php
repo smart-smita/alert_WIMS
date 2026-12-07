@@ -26,6 +26,10 @@ class Filters extends BaseConfig
         'acl' => \App\Filters\ACLFilter::class,
         'cluster_manager' => \App\Filters\ClusterManagerFilter::class,
         'structure_audit_acl' => \App\Filters\StructureAuditACLFilter::class,
+        'wims_auth'      => \App\Filters\WimsAuthFilter::class,
+        'wims_tenant'    => \App\Filters\WimsTenantFilter::class,
+        'wims_permit'    => \App\Filters\WimsPermitFilter::class,
+        'wims_ratelimit' => \App\Filters\WimsRateLimitFilter::class,
 
     ];
 

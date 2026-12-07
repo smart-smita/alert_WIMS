@@ -239,6 +239,49 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => 'auth
     $routes->post('safety/clear/(:num)', 'Safety::clear/$1');
 });
 
+// WIMS Security Web Routes
+$routes->get('wims/login', 'Wims\SecurityAuth::loginForm', ['filter' => 'wims_ratelimit:20']);
+$routes->post('wims/login', 'Wims\SecurityAuth::attempt', ['filter' => 'wims_ratelimit:10']);
+$routes->get('wims/logout', 'Wims\SecurityAuth::logout');
+
+$routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wims_auth', 'wims_tenant']], static function ($routes) {
+    $routes->get('companies', 'Companies::index', ['filter' => 'wims_permit:companies.company.view']);
+    $routes->post('companies/store', 'Companies::store', ['filter' => 'wims_permit:companies.company.create']);
+    $routes->post('companies/deactivate/(:num)', 'Companies::deactivate/$1', ['filter' => 'wims_permit:companies.company.deactivate']);
+
+    $routes->get('users', 'Users::index', ['filter' => 'wims_permit:users.user.view']);
+    $routes->post('users/store', 'Users::store', ['filter' => 'wims_permit:users.user.create']);
+    $routes->post('users/deactivate/(:num)', 'Users::deactivate/$1', ['filter' => 'wims_permit:users.user.deactivate']);
+
+    $routes->get('roles', 'Roles::index', ['filter' => 'wims_permit:roles.role.view']);
+    $routes->post('roles/permissions/(:num)', 'Roles::updatePermissions/$1', ['filter' => 'wims_permit:roles.role.update']);
+
+    $routes->get('audit-logs', 'AuditLogs::index', ['filter' => 'wims_permit:audit.log.view']);
+});
+
+// WIMS REST API v1
+$routes->post('api/v1/auth/login', 'Api\V1\AuthController::login', ['filter' => 'wims_ratelimit:10']);
+$routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => ['wims_auth', 'wims_tenant']], static function ($routes) {
+    $routes->post('auth/logout', 'AuthController::logout');
+    $routes->get('auth/me', 'AuthController::me');
+
+    $routes->get('companies', 'CompaniesController::index', ['filter' => 'wims_permit:companies.company.view']);
+    $routes->post('companies', 'CompaniesController::create', ['filter' => 'wims_permit:companies.company.create']);
+    $routes->put('companies/(:num)', 'CompaniesController::update/$1', ['filter' => 'wims_permit:companies.company.update']);
+    $routes->post('companies/(:num)/deactivate', 'CompaniesController::deactivate/$1', ['filter' => 'wims_permit:companies.company.deactivate']);
+
+    $routes->get('users', 'UsersController::index', ['filter' => 'wims_permit:users.user.view']);
+    $routes->post('users', 'UsersController::create', ['filter' => 'wims_permit:users.user.create']);
+    $routes->put('users/(:num)', 'UsersController::update/$1', ['filter' => 'wims_permit:users.user.update']);
+    $routes->post('users/(:num)/deactivate', 'UsersController::deactivate/$1', ['filter' => 'wims_permit:users.user.deactivate']);
+
+    $routes->get('roles', 'RolesController::index', ['filter' => 'wims_permit:roles.role.view']);
+    $routes->put('roles/(:num)/permissions', 'RolesController::updatePermissions/$1', ['filter' => 'wims_permit:roles.role.update']);
+    $routes->get('permissions', 'RolesController::permissions', ['filter' => 'wims_permit:permissions.permission.view']);
+
+    $routes->get('audit-logs', 'AuditLogsController::index', ['filter' => 'wims_permit:audit.log.view']);
+});
+
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
     require APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php';
 }
