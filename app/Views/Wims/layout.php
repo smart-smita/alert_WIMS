@@ -405,6 +405,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Productivity</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Billing &amp; Reports</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsBillingRates' ? 'active' : '' ?>" href="<?= base_url('wims/billing/rate-cards') ?>">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Rate Cards &amp; Taxes</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsBillingInvoices' ? 'active' : '' ?>" href="<?= base_url('wims/billing/invoices') ?>">
+                <i class="fas fa-receipt"></i>
+                <span>Invoices &amp; Payments</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsBillingKpis' ? 'active' : '' ?>" href="<?= base_url('wims/billing/kpis') ?>">
+                <i class="fas fa-chart-line"></i>
+                <span>KPI Dashboard</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsBillingReports' ? 'active' : '' ?>" href="<?= base_url('wims/billing/reports') ?>">
+                <i class="fas fa-file-export"></i>
+                <span>Reports &amp; Export</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Security &amp; Tenancy</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsCompanies' ? 'active' : '' ?>" href="<?= base_url('wims/companies') ?>">
                 <i class="fas fa-building"></i>

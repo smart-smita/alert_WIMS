@@ -76,6 +76,15 @@ class WimsSecuritySeeder extends Seeder
             ['ops.task.manage', 'ops', 'task', 'manage', 'Create, assign and cancel operations tasks'],
             ['ops.task.execute', 'ops', 'task', 'execute', 'Start and complete assigned operations tasks'],
             ['ops.task.verify', 'ops', 'task', 'verify', 'Verify or reject completed operations tasks'],
+
+            ['billing.rate.view', 'billing', 'rate', 'view', 'View rate cards and taxes'],
+            ['billing.rate.manage', 'billing', 'rate', 'manage', 'Manage rate cards and tax rules'],
+            ['billing.invoice.view', 'billing', 'invoice', 'view', 'View invoices and payments'],
+            ['billing.invoice.create', 'billing', 'invoice', 'create', 'Generate and review draft invoices'],
+            ['billing.invoice.approve', 'billing', 'invoice', 'approve', 'Approve and issue invoices'],
+            ['billing.payment.create', 'billing', 'payment', 'create', 'Record and allocate client payments'],
+            ['reports.report.view', 'reports', 'report', 'view', 'View dashboard KPIs and operational reports'],
+            ['reports.report.export', 'reports', 'report', 'export', 'Export reports to Excel and PDF'],
         ];
 
         $permIds = [];
@@ -110,6 +119,8 @@ class WimsSecuritySeeder extends Seeder
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
                 'ops.equipment.view', 'ops.equipment.manage', 'ops.people.view', 'ops.people.manage',
                 'ops.attendance.checkin', 'ops.attendance.approve', 'ops.task.view', 'ops.task.manage', 'ops.task.verify',
+                'billing.rate.view', 'billing.rate.manage', 'billing.invoice.view', 'billing.invoice.create',
+                'billing.invoice.approve', 'billing.payment.create', 'reports.report.view', 'reports.report.export',
             ]],
             ['supervisor', 'Supervisor', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
@@ -142,6 +153,7 @@ class WimsSecuritySeeder extends Seeder
                 'companies.company.view', 'users.user.view', 'roles.role.view', 'permissions.permission.view',
                 'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'racks.safety.view', 'products.product.view', 'inventory.stock.view',
                 'hu.unit.view', 'ops.equipment.view', 'ops.people.view', 'ops.task.view',
+                'billing.rate.view', 'billing.invoice.view', 'reports.report.view',
             ]],
         ];
 

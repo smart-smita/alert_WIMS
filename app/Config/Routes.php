@@ -380,6 +380,15 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->get('ops/tasks', 'OperationsSupport::tasks', ['filter' => 'wims_permit:ops.task.view']);
     $routes->post('ops/tasks/store', 'OperationsSupport::storeTask', ['filter' => 'wims_permit:ops.task.manage']);
     $routes->get('ops/productivity', 'OperationsSupport::productivity', ['filter' => 'wims_permit:ops.task.view']);
+
+    $routes->get('billing/rate-cards', 'BillingReports::rateCards', ['filter' => 'wims_permit:billing.rate.view']);
+    $routes->post('billing/rate-cards/store', 'BillingReports::storeRateCard', ['filter' => 'wims_permit:billing.rate.manage']);
+    $routes->post('billing/taxes/store', 'BillingReports::storeTax', ['filter' => 'wims_permit:billing.rate.manage']);
+    $routes->get('billing/invoices', 'BillingReports::invoices', ['filter' => 'wims_permit:billing.invoice.view']);
+    $routes->post('billing/invoices/generate', 'BillingReports::generateInvoice', ['filter' => 'wims_permit:billing.invoice.create']);
+    $routes->post('billing/invoices/(:num)/pay', 'BillingReports::allocatePayment/$1', ['filter' => 'wims_permit:billing.payment.create']);
+    $routes->get('billing/kpis', 'BillingReports::kpis', ['filter' => 'wims_permit:reports.report.view']);
+    $routes->get('billing/reports', 'BillingReports::reports', ['filter' => 'wims_permit:reports.report.view']);
 });
 
 // WIMS REST API v1
@@ -508,6 +517,14 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('ops/tasks/(:num)/start', 'OperationsSupportController::startTask/$1', ['filter' => 'wims_permit:ops.task.execute']);
     $routes->post('ops/tasks/(:num)/complete', 'OperationsSupportController::completeTask/$1', ['filter' => 'wims_permit:ops.task.execute']);
     $routes->post('ops/tasks/(:num)/verify', 'OperationsSupportController::verifyTask/$1', ['filter' => 'wims_permit:ops.task.verify']);
+
+    $routes->post('billing/rate-cards', 'BillingReportsController::createRateCard', ['filter' => 'wims_permit:billing.rate.manage']);
+    $routes->post('billing/taxes', 'BillingReportsController::createTax', ['filter' => 'wims_permit:billing.rate.manage']);
+    $routes->post('billing/invoices/generate', 'BillingReportsController::generateInvoice', ['filter' => 'wims_permit:billing.invoice.create']);
+    $routes->post('billing/invoices/(:num)/(:segment)', 'BillingReportsController::transitionInvoice/$1/$2', ['filter' => 'wims_permit:billing.invoice.approve']);
+    $routes->post('billing/invoices/(:num)/payments', 'BillingReportsController::allocatePayment/$1', ['filter' => 'wims_permit:billing.payment.create']);
+    $routes->get('dashboard/kpis', 'BillingReportsController::kpis', ['filter' => 'wims_permit:reports.report.view']);
+    $routes->get('reports/(:segment)', 'BillingReportsController::report/$1', ['filter' => 'wims_permit:reports.report.view']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {
