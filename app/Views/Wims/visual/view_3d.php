@@ -56,7 +56,7 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('javascript_section') ?>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (function() {
     const whId = <?= (int) $selectedWhId ?>;
@@ -258,9 +258,13 @@
     function load3dScene() {
         const layer = document.getElementById('layer3dSelect').value;
         Promise.all([
-            fetch('<?= base_url('api/v1/warehouses/') ?>' + whId + '/scene').then(r => r.json()),
-            fetch('<?= base_url('api/v1/warehouses/') ?>' + whId + '/scene/overlay?layer=' + encodeURIComponent(layer)).then(r => r.json())
+            fetch('<?= base_url('api/v1/warehouses') ?>/' + whId + '/scene').then(r => r.json()),
+            fetch('<?= base_url('api/v1/warehouses') ?>/' + whId + '/scene/overlay?layer=' + encodeURIComponent(layer)).then(r => r.json())
         ]).then(([sRes, oRes]) => {
+            if (!sRes || !sRes.success || !sRes.data) {
+                document.getElementById('elev3dBody').innerHTML = '<div class="alert alert-danger">Failed to load 3D scene for warehouse #' + whId + '.</div>';
+                return;
+            }
             buildWarehouseScene(sRes.data, (oRes.data && oRes.data.items) ? oRes.data.items : {});
             window.setCameraPreset('iso');
         });
@@ -268,7 +272,7 @@
 
     function showRackDetails(rackId, highlightPosCode) {
         selectedRackId = rackId;
-        fetch('<?= base_url('api/v1/racks/') ?>' + rackId + '/elevation')
+        fetch('<?= base_url('api/v1/racks') ?>/' + rackId + '/elevation')
             .then(r => r.json())
             .then(res => {
                 const rk = res.data.rack;

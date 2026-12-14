@@ -92,7 +92,7 @@
     }
 
     document.getElementById('newDraftBtn').addEventListener('click', () => {
-        fetch('<?= base_url('api/v1/warehouses/') ?>' + whId + '/layout-drafts', { method: 'POST' })
+        fetch('<?= base_url('api/v1/warehouses') ?>/' + whId + '/layout-drafts', { method: 'POST' })
             .then(r => r.json())
             .then(() => location.reload());
     });
@@ -100,7 +100,7 @@
     document.getElementById('saveObjBtn').addEventListener('click', () => {
         const did = draftSel.value;
         if (!did) return showAlert('warning', 'Create a draft first.');
-        fetch('<?= base_url('api/v1/layout-drafts/') ?>' + did + '/objects/0', {
+        fetch('<?= base_url('api/v1/layout-drafts') ?>/' + did + '/objects/0', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -122,7 +122,7 @@
     document.getElementById('validateDraftBtn').addEventListener('click', () => {
         const did = draftSel.value;
         if (!did) return;
-        fetch('<?= base_url('api/v1/layout-drafts/') ?>' + did + '/validate', { method: 'POST' })
+        fetch('<?= base_url('api/v1/layout-drafts') ?>/' + did + '/validate', { method: 'POST' })
             .then(r => r.json())
             .then(res => showAlert(res.data.valid ? 'success' : 'danger', res.data.valid ? 'Layout valid!' : JSON.stringify(res.data.errors)));
     });
@@ -131,7 +131,7 @@
         const did = draftSel.value;
         if (!did) return;
         const reason = prompt('Enter publish reason:', 'Updated warehouse layout') || 'Updated layout';
-        fetch('<?= base_url('api/v1/layout-drafts/') ?>' + did + '/publish', {
+        fetch('<?= base_url('api/v1/layout-drafts') ?>/' + did + '/publish', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ reason })

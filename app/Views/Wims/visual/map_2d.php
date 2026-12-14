@@ -101,9 +101,10 @@
 
     function loadAll() {
         Promise.all([
-            fetch('<?= base_url('api/v1/warehouses/') ?>' + whId + '/scene').then(r => r.json()),
-            fetch('<?= base_url('api/v1/warehouses/') ?>' + whId + '/scene/overlay?layer=' + encodeURIComponent(layerSel.value)).then(r => r.json())
+            fetch('<?= base_url('api/v1/warehouses') ?>/' + whId + '/scene').then(r => r.json()),
+            fetch('<?= base_url('api/v1/warehouses') ?>/' + whId + '/scene/overlay?layer=' + encodeURIComponent(layerSel.value)).then(r => r.json())
         ]).then(([sRes, oRes]) => {
+            if (!sRes || !sRes.success || !sRes.data) return;
             sceneData = sRes.data;
             overlayData = (oRes.data && oRes.data.items) ? oRes.data.items : {};
             renderSvg();
@@ -185,7 +186,7 @@
         const body = document.getElementById('elevBody');
         const title = document.getElementById('elevTitle');
         body.innerHTML = '<div class="text-muted py-6 text-center">Loading elevation...</div>';
-        fetch('<?= base_url('api/v1/racks/') ?>' + rackId + '/elevation')
+        fetch('<?= base_url('api/v1/racks') ?>/' + rackId + '/elevation')
             .then(r => r.json())
             .then(res => {
                 const d = res.data;
