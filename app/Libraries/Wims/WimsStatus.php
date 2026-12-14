@@ -31,5 +31,20 @@ final class WimsStatus
     public const PKG_NOT_SHIPPED = 'not_shipped';
     public const PKG_SHIPPED     = 'shipped';
     public const PKG_DELIVERED   = 'delivered';
+
+    public const HU_CREATED     = 'created';
+    public const HU_RECEIVED    = 'received';
+    public const HU_INSPECTED   = 'inspected';
+    public const HU_STORED      = 'stored';
+    public const HU_RESERVED    = 'reserved';
+    public const HU_AT_STAGING  = 'at_staging';
+    public const HU_LOADED      = 'loaded';
+    public const HU_IN_TRANSIT  = 'in_transit';
+    public const HU_DISPATCHED  = 'dispatched';
+    public const HU_DELIVERED   = 'delivered';
+    public const HU_RETURNED    = 'returned';
+    public const HU_DAMAGED     = 'damaged';
+    public const HU_MISSING     = 'missing';
+    public const HU_QUARANTINED = 'quarantined';
 }
 

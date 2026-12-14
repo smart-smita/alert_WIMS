@@ -54,6 +54,13 @@ class WimsSecuritySeeder extends Seeder
             ['allocations.space.view', 'allocations', 'space', 'view', 'View space allocations and utilisation'],
             ['allocations.space.create', 'allocations', 'space', 'create', 'Create space allocations and reservations'],
             ['allocations.space.approve', 'allocations', 'space', 'approve', 'Approve space override requests'],
+
+            ['hu.unit.view', 'hu', 'unit', 'view', 'View handling units and movements'],
+            ['hu.unit.create', 'hu', 'unit', 'create', 'Create handling units and contents'],
+            ['hu.unit.update', 'hu', 'unit', 'update', 'Update handling unit status or move'],
+            ['hu.unit.scan', 'hu', 'unit', 'scan', 'Scan handling units'],
+            ['hu.unit.pack', 'hu', 'unit', 'pack', 'Pack and unpack nested handling units'],
+            ['hu.label.print', 'hu', 'label', 'print', 'Print handling unit barcode and QR labels'],
         ];
 
         $permIds = [];
@@ -84,25 +91,30 @@ class WimsSecuritySeeder extends Seeder
                 'products.product.view', 'products.product.create', 'products.product.update',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create',
                 'inventory.dispatch.create', 'inventory.adjustment.approve',
+                'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['supervisor', 'Supervisor', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
                 'products.product.view', 'products.product.create',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
+                'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['inventory_executive', 'Inventory Executive', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
                 'products.product.view', 'products.product.create', 'products.product.update',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.adjustment.create',
+                'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['hr_manager', 'HR Manager', 1, 0, ['users.user.view', 'users.user.create', 'users.user.update']],
             ['operator', 'Operator', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
+                'hu.unit.view', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['auditor', 'Auditor', 1, 1, [
                 'companies.company.view', 'users.user.view', 'roles.role.view', 'permissions.permission.view',
                 'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view', 'inventory.stock.view',
+                'hu.unit.view',
             ]],
         ];
 

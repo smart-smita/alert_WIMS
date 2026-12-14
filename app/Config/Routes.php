@@ -336,6 +336,18 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('outbound/load/(:num)', 'Outbound::loadVehicle/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('outbound/gate-out/(:num)', 'Outbound::gateOut/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->get('outbound/document/(:num)', 'Outbound::document/$1', ['filter' => 'wims_permit:inventory.stock.view']);
+
+    $routes->get('handling-units', 'HandlingUnits::index', ['filter' => 'wims_permit:hu.unit.view']);
+    $routes->post('handling-units/store', 'HandlingUnits::store', ['filter' => 'wims_permit:hu.unit.create']);
+    $routes->post('handling-units/(:num)/content', 'HandlingUnits::addContent/$1', ['filter' => 'wims_permit:hu.unit.create']);
+    $routes->get('handling-units/scan', 'HandlingUnits::scan', ['filter' => 'wims_permit:hu.unit.scan']);
+    $routes->post('handling-units/scan', 'HandlingUnits::processScan', ['filter' => ['wims_ratelimit:60', 'wims_permit:hu.unit.scan']]);
+    $routes->get('handling-units/(:num)/timeline', 'HandlingUnits::timeline/$1', ['filter' => 'wims_permit:hu.unit.view']);
+    $routes->get('handling-units/nesting', 'HandlingUnits::nesting', ['filter' => 'wims_permit:hu.unit.pack']);
+    $routes->post('handling-units/pack', 'HandlingUnits::pack', ['filter' => 'wims_permit:hu.unit.pack']);
+    $routes->post('handling-units/unpack', 'HandlingUnits::unpack', ['filter' => 'wims_permit:hu.unit.pack']);
+    $routes->get('handling-units/labels', 'HandlingUnits::labels', ['filter' => 'wims_permit:hu.label.print']);
+    $routes->post('handling-units/labels/print', 'HandlingUnits::printLabel', ['filter' => 'wims_permit:hu.label.print']);
 });
 
 // WIMS REST API v1
@@ -432,6 +444,16 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('dispatch-orders/(:num)/pack', 'OutboundController::pack/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/load', 'OutboundController::load/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/gate-out', 'OutboundController::gateOut/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+
+    $routes->get('handling-units', 'HandlingUnitsController::index', ['filter' => 'wims_permit:hu.unit.view']);
+    $routes->post('handling-units', 'HandlingUnitsController::create', ['filter' => 'wims_permit:hu.unit.create']);
+    $routes->post('handling-units/(:num)/contents', 'HandlingUnitsController::addContent/$1', ['filter' => 'wims_permit:hu.unit.create']);
+    $routes->post('handling-units/scan', 'HandlingUnitsController::scan', ['filter' => ['wims_ratelimit:60', 'wims_permit:hu.unit.scan']]);
+    $routes->post('handling-units/(:num)/move', 'HandlingUnitsController::move/$1', ['filter' => 'wims_permit:hu.unit.update']);
+    $routes->post('handling-units/(:num)/pack', 'HandlingUnitsController::pack/$1', ['filter' => 'wims_permit:hu.unit.pack']);
+    $routes->post('handling-units/(:num)/unpack', 'HandlingUnitsController::unpack/$1', ['filter' => 'wims_permit:hu.unit.pack']);
+    $routes->get('handling-units/(:num)/timeline', 'HandlingUnitsController::timeline/$1', ['filter' => 'wims_permit:hu.unit.view']);
+    $routes->post('handling-units/(:num)/labels/print', 'HandlingUnitsController::printLabel/$1', ['filter' => 'wims_permit:hu.label.print']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

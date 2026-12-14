@@ -267,6 +267,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Loading &amp; Gate-Out</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Handling Units</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsHuList' ? 'active' : '' ?>" href="<?= base_url('wims/handling-units') ?>">
+                <i class="fas fa-boxes"></i>
+                <span>Handling Units</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsHuScan' ? 'active' : '' ?>" href="<?= base_url('wims/handling-units/scan') ?>">
+                <i class="fas fa-qrcode"></i>
+                <span>HU Scan &amp; Status</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsHuNesting' ? 'active' : '' ?>" href="<?= base_url('wims/handling-units/nesting') ?>">
+                <i class="fas fa-layer-group"></i>
+                <span>HU Nesting</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsHuLabels' ? 'active' : '' ?>" href="<?= base_url('wims/handling-units/labels') ?>">
+                <i class="fas fa-print"></i>
+                <span>HU Label Print</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Configuration</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsWarehouses' ? 'active' : '' ?>" href="<?= base_url('wims/warehouses') ?>">
                 <i class="fas fa-industry"></i>
