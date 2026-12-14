@@ -31,6 +31,8 @@
                 <?php endforeach; ?>
             </select>
         </form>
+        <a href="<?= base_url('wims/visual/3d?warehouse_id=' . (int) $selectedWhId) ?>" class="btn btn-sm btn-primary">3D View</a>
+        <a href="<?= base_url('wims/visual/editor?warehouse_id=' . (int) $selectedWhId) ?>" class="btn btn-sm btn-outline-dark">Layout Editor</a>
     </div>
 </div>
 
@@ -118,22 +120,52 @@
         svg.setAttribute('viewBox', `${panX} ${panY} ${vbW} ${vbH}`);
 
         let html = `<rect x="0" y="0" width="${len * scale}" height="${wid * scale}" fill="#ffffff" stroke="#334155" stroke-width="2"/>`;
+        // Draw subtle 5m grid lines
+        for (let gx = 5; gx < len; gx += 5) {
+            html += `<line x1="${gx * scale}" y1="0" x2="${gx * scale}" y2="${wid * scale}" stroke="#e2e8f0" stroke-width="1"/>`;
+        }
+        for (let gz = 5; gz < wid; gz += 5) {
+            html += `<line x1="0" y1="${gz * scale}" x2="${len * scale}" y2="${gz * scale}" stroke="#e2e8f0" stroke-width="1"/>`;
+        }
         (sceneData.objects || []).forEach(obj => {
             const x = parseFloat(obj.x) * scale;
             const w = parseFloat(obj.width) * scale;
             const d = parseFloat(obj.depth) * scale;
-            // Origin at south-west: invert Z for SVG top-down Y
             const y = (wid - parseFloat(obj.z) - parseFloat(obj.depth)) * scale;
-
+            const oType = obj.object_type || 'rack';
             const refId = parseInt(obj.ref_id || 0, 10);
+
+            if (oType === 'zone') {
+                html += `<g><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="#eff6ff" fill-opacity="0.45" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="6,4" rx="4"/>
+                    <text x="${x + 6}" y="${y + 15}" font-size="11" font-weight="bold" fill="#1d4ed8">${obj.label || 'Zone'}</text></g>`;
+                return;
+            }
+            if (oType === 'dock' || oType === 'staging') {
+                const col = oType === 'dock' ? '#0d9488' : '#d97706';
+                html += `<g><title>${obj.label || oType} (${obj.width}m x ${obj.depth}m)</title>
+                    <rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2" rx="3"/>
+                    <text x="${x + 6}" y="${y + 16}" font-size="11" font-weight="bold" fill="${col}">${obj.label || oType}</text></g>`;
+                return;
+            }
+
             const state = overlayData[refId] || { color: 'green', status_text: 'Normal' };
             const isSel = selectedObjId === parseInt(obj.id, 10) || (highlightRackId && highlightRackId === refId);
             const fillHex = isSel ? COLOR_HEX.blue : (COLOR_HEX[state.color] || COLOR_HEX.green);
+            const rackMeta = (sceneData.racks && sceneData.racks[refId]) ? sceneData.racks[refId] : null;
+            const bays = rackMeta ? parseInt(rackMeta.bays_count || 4, 10) : 4;
+
+            let bayLines = '';
+            for (let b = 1; b < bays; b++) {
+                const bx = x + (w / bays) * b;
+                bayLines += `<line x1="${bx}" y1="${y}" x2="${bx}" y2="${y + d}" stroke="${fillHex}" stroke-opacity="0.45" stroke-width="1"/>`;
+            }
 
             html += `<g class="svg-map-obj" data-id="${obj.id}" data-ref="${refId}" style="cursor:pointer;">
-                <rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${fillHex}" fill-opacity="0.22" stroke="${fillHex}" stroke-width="2" rx="3"/>
-                <text x="${x + 4}" y="${y + 14}" font-size="11" font-weight="bold" fill="#0f172a">${obj.label || obj.object_type}</text>
-                <text x="${x + 4}" y="${y + 26}" font-size="9" fill="#334155">${state.status_text}</text>
+                <title>${obj.label || 'Rack'} | ${state.status_text} | ${obj.width}m x ${obj.depth}m x ${obj.height}m</title>
+                <rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${fillHex}" fill-opacity="0.24" stroke="${fillHex}" stroke-width="2" rx="3"/>
+                ${bayLines}
+                <text x="${x + 4}" y="${y + 13}" font-size="11" font-weight="bold" fill="#0f172a">${obj.label || obj.object_type}</text>
+                <text x="${x + 4}" y="${y + 25}" font-size="9" fill="#334155">${state.status_text}</text>
             </g>`;
         });
         svg.innerHTML = html;
@@ -157,21 +189,29 @@
             .then(r => r.json())
             .then(res => {
                 const d = res.data;
-                title.textContent = 'Rack ' + d.rack.rack_code + ' Elevation';
+                const rk = d.rack;
+                title.textContent = 'Rack ' + rk.rack_code + ' Elevation';
+                let html = `<div class="mb-3 p-2 rounded bg-light border fs-8">
+                    <div><strong>Type:</strong> ${rk.rack_type_name || rk.rack_type || 'Selective'} &middot; <strong>Bays×Levels:</strong> ${rk.bays_count}×${rk.levels_count}</div>
+                    <div><strong>Safety:</strong> <span class="badge ${rk.inspection_status === 'blocked' ? 'bg-danger' : 'bg-success'}">${rk.inspection_status || 'valid'}</span> &middot; <strong>Max Load:</strong> ${rk.max_load_kg || 0} kg</div>
+                </div>`;
                 const byLevel = {};
                 (d.positions || []).forEach(p => {
                     byLevel[p.level_no] = byLevel[p.level_no] || [];
                     byLevel[p.level_no].push(p);
                 });
-                let html = '';
                 Object.keys(byLevel).sort((a, b) => b - a).forEach(lvl => {
                     html += `<div class="mb-3"><div class="fs-8 fw-bold mb-1">Level L${String(lvl).padStart(2, '0')}</div><div class="d-flex flex-wrap gap-2">`;
                     byLevel[lvl].forEach(pos => {
                         const qty = parseFloat(pos.qty_sum || 0);
-                        const cls = qty > 0 ? 'bg-primary text-white' : 'bg-light text-dark border';
-                        html += `<a href="<?= base_url('wims/locations/position/') ?>${encodeURIComponent(pos.location_code)}" class="p-2 rounded text-decoration-none fs-9 ${cls}">
+                        const occPct = parseInt(pos.occupancy_pct || 0, 10);
+                        const isBlocked = (pos.position_status || '').toLowerCase() === 'blocked';
+                        const cls = isBlocked ? 'bg-danger text-white' : (qty > 0 ? 'bg-primary text-white' : 'bg-light text-dark border');
+                        const sku = (pos.items && pos.items[0]) ? pos.items[0].sku : 'Empty';
+                        html += `<a href="<?= base_url('wims/locations/position/') ?>${encodeURIComponent(pos.location_code)}" class="p-2 rounded text-decoration-none fs-9 ${cls}" title="${pos.location_code}: ${sku} (${pos.used_weight_kg || 0}/${pos.max_weight_kg || 0} kg)">
                             <div class="fw-bold">B${pos.bay_no}-P${pos.position_no}</div>
-                            <div>Qty: ${qty}</div>
+                            <div>${sku} &middot; ${qty}</div>
+                            <div class="opacity-75">${occPct}% cap</div>
                         </a>`;
                     });
                     html += '</div></div>';

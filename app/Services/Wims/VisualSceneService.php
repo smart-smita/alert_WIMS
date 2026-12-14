@@ -47,6 +47,7 @@ final class VisualSceneService
         }
 
         $objects = [];
+        $racks   = [];
         if ($version) {
             $objects = $this->db->table('wims_map_objects')
                 ->where('company_id', $companyId)
@@ -54,6 +55,56 @@ final class VisualSceneService
                 ->where('visible', 1)
                 ->orderBy('id', 'ASC')
                 ->get()->getResultArray();
+
+            $rackIds = [];
+            foreach ($objects as $o) {
+                if (($o['object_type'] ?? '') === 'rack' && !empty($o['ref_id'])) {
+                    $rackIds[] = (int) $o['ref_id'];
+                }
+            }
+            if ($rackIds !== []) {
+                $rackRows = $this->db->table('wims_racks r')
+                    ->select('r.*, rt.name AS rack_type_name')
+                    ->join('wims_rack_types rt', 'rt.id = r.rack_type_id', 'left')
+                    ->where('r.company_id', $companyId)
+                    ->whereIn('r.id', $rackIds)
+                    ->get()->getResultArray();
+
+                $posRows = $this->db->table('wims_positions')
+                    ->select('id, rack_id, bay_no, level_no, position_no, location_code, occupancy_status, position_status')
+                    ->where('company_id', $companyId)
+                    ->whereIn('rack_id', $rackIds)
+                    ->get()->getResultArray();
+
+                $balByPos = [];
+                $posIds   = array_column($posRows, 'id');
+                if ($posIds !== [] && $this->db->tableExists('wims_inventory_balances')) {
+                    $bals = $this->db->table('wims_inventory_balances b')
+                        ->select('b.position_id, SUM(b.qty_on_hand) AS qty_sum, MIN(p.sku) AS sample_sku')
+                        ->join('wims_products p', 'p.id = b.product_id', 'left')
+                        ->whereIn('b.position_id', $posIds)
+                        ->where('b.qty_on_hand >', 0)
+                        ->groupBy('b.position_id')
+                        ->get()->getResultArray();
+                    foreach ($bals as $b) {
+                        $balByPos[(int) $b['position_id']] = $b;
+                    }
+                }
+
+                $posByRack = [];
+                foreach ($posRows as $p) {
+                    $pid = (int) $p['id'];
+                    $p['qty_sum']    = (float) ($balByPos[$pid]['qty_sum'] ?? 0);
+                    $p['sample_sku'] = $balByPos[$pid]['sample_sku'] ?? null;
+                    $posByRack[(int) $p['rack_id']][] = $p;
+                }
+
+                foreach ($rackRows as $rr) {
+                    $rid = (int) $rr['id'];
+                    $rr['positions'] = $posByRack[$rid] ?? [];
+                    $racks[$rid]     = $rr;
+                }
+            }
         }
 
         return [
@@ -61,6 +112,7 @@ final class VisualSceneService
             'dimensions' => $dims,
             'version'    => $version,
             'objects'    => $objects,
+            'racks'      => $racks,
         ];
     }
 
@@ -90,9 +142,11 @@ final class VisualSceneService
 
     public function getRackElevation(int $companyId, int $rackId): array
     {
-        $rack = $this->db->table('wims_racks')
-            ->where('company_id', $companyId)
-            ->where('id', $rackId)
+        $rack = $this->db->table('wims_racks r')
+            ->select('r.*, rt.name AS rack_type_name')
+            ->join('wims_rack_types rt', 'rt.id = r.rack_type_id', 'left')
+            ->where('r.company_id', $companyId)
+            ->where('r.id', $rackId)
             ->get()->getRowArray();
 
         if (!$rack) {
@@ -111,7 +165,7 @@ final class VisualSceneService
         $byPos  = [];
         if ($posIds !== [] && $this->db->tableExists('wims_inventory_balances')) {
             $balances = $this->db->table('wims_inventory_balances b')
-                ->select('b.*, p.sku, p.product_name, p.uom')
+                ->select('b.*, p.sku, p.product_name, p.uom, p.weight_kg, p.length_cm, p.width_cm, p.height_cm')
                 ->join('wims_products p', 'p.id = b.product_id', 'left')
                 ->whereIn('b.position_id', $posIds)
                 ->where('b.qty_on_hand >', 0)
@@ -126,6 +180,19 @@ final class VisualSceneService
             $items          = $byPos[(int) $pos['id']] ?? [];
             $pos['items']   = $items;
             $pos['qty_sum'] = array_sum(array_map(static fn (array $i): float => (float) $i['qty_on_hand'], $items));
+            $usedWt = 0.0;
+            $usedVol = 0.0;
+            foreach ($items as $it) {
+                $q = (float) $it['qty_on_hand'];
+                $usedWt += $q * (float) ($it['weight_kg'] ?? 0);
+                $volUnit = ((float) ($it['length_cm'] ?? 0) * (float) ($it['width_cm'] ?? 0) * (float) ($it['height_cm'] ?? 0)) / 1000000.0;
+                $usedVol += $q * $volUnit;
+            }
+            $maxWt  = (float) ($pos['max_weight_kg'] ?? 0);
+            $maxVol = (float) ($pos['max_volume_cbm'] ?? 0);
+            $pos['used_weight_kg']  = round($usedWt, 2);
+            $pos['used_volume_cbm'] = round($usedVol, 4);
+            $pos['occupancy_pct']   = $maxVol > 0 ? min(100, (int) round(($usedVol / $maxVol) * 100)) : ($pos['qty_sum'] > 0 ? 50 : 0);
         }
         unset($pos);
 
@@ -201,12 +268,13 @@ final class VisualSceneService
                 $red  = gmdate('Y-m-d', strtotime('+7 days'));
 
                 $expRows = $this->db->table('wims_inventory_balances b')
-                    ->select('MIN(b.expiry_date) AS min_exp')
+                    ->select('MIN(pb.expiry_date) AS min_exp')
                     ->join('wims_positions p', 'p.id = b.position_id', 'inner')
+                    ->join('wims_product_batches pb', 'pb.id = b.batch_id', 'left')
                     ->where('p.company_id', $companyId)
                     ->where('p.rack_id', $rackId)
                     ->where('b.qty_on_hand >', 0)
-                    ->where('b.expiry_date IS NOT NULL', null, false)
+                    ->where('pb.expiry_date IS NOT NULL', null, false)
                     ->get()->getRowArray();
 
                 $minExp = $expRows['min_exp'] ?? null;
