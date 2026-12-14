@@ -73,3 +73,4 @@ class WimsExpiryScan extends BaseCommand
         CLI::write("Expiry scan complete: {$notifiedCount} colour changes, {$quarantinedCount} quarantined.", 'green');
     }
 }
+

@@ -13,3 +13,4 @@ class SerialNumberModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'product_id', 'batch_id', 'serial_no', 'position_id', 'status', 'created_at', 'updated_at'];
 }
+

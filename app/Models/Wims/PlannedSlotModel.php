@@ -13,3 +13,4 @@ class PlannedSlotModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'product_id', 'warehouse_id', 'position_id', 'priority', 'created_at'];
 }
+

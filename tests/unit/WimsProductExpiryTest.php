@@ -78,3 +78,4 @@ final class WimsProductExpiryTest extends CIUnitTestCase
         $svc->assertBatchReservable(1, $batchId);
     }
 }
+

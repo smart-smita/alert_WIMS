@@ -13,3 +13,4 @@ class ExpiryThresholdModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'scope_type', 'scope_id', 'yellow_days', 'orange_days', 'red_days', 'updated_by', 'updated_at'];
 }
+

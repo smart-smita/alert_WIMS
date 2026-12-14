@@ -188,3 +188,4 @@ class CreateWimsProductAndExpiryTables extends Migration
         $this->forge->dropTable('wims_product_categories', true);
     }
 }
+

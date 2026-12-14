@@ -11,3 +11,4 @@ All endpoints require `wims_auth`, `wims_tenant`, and `wims_permit:<code>`.
 - `GET /api/v1/expiry/dashboard` (`inventory.stock.view`) — Computes `colour`, `days_remaining`, and `status_text` at read time.
 - `POST /api/v1/expiry/thresholds` (`products.product.update`) — Sets thresholds per `product`, `category`, `client`, `warehouse`, or `company`.
 - CLI Cron: `php spark wims:expiry-scan` — Logs colour changes, quarantines expired batches, and creates quarantine move tasks.
+

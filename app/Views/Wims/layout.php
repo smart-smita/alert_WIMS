@@ -214,6 +214,22 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-boxes"></i>
                 <span>Inventory &amp; Ledger</span>
             </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsInvDashboard' ? 'active' : '' ?>" href="<?= base_url('wims/inv') ?>">
+                <i class="fas fa-layer-group"></i>
+                <span>Balances Engine</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsLedger' ? 'active' : '' ?>" href="<?= base_url('wims/inv/ledger') ?>">
+                <i class="fas fa-book"></i>
+                <span>Ledger History</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsAdjustments' ? 'active' : '' ?>" href="<?= base_url('wims/inv/adjustments') ?>">
+                <i class="fas fa-sliders-h"></i>
+                <span>Adjustments</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsCounts' ? 'active' : '' ?>" href="<?= base_url('wims/inv/counts') ?>">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Cycle Counts</span>
+            </a>
 
             <div class="wims-nav-label mt-3">Configuration</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsWarehouses' ? 'active' : '' ?>" href="<?= base_url('wims/warehouses') ?>">

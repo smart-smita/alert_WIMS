@@ -21,5 +21,11 @@ final class WimsStatus
     public const INSPECTION_DUE_SOON = 'due_soon';
     public const INSPECTION_OVERDUE  = 'overdue';
     public const INSPECTION_BLOCKED  = 'blocked';
+
+    public const INV_AVAILABLE   = 'available';
+    public const INV_QUARANTINED = 'quarantined';
+    public const INV_DAMAGED     = 'damaged';
+    public const INV_BLOCKED     = 'blocked';
+    public const INV_RETURNED    = 'returned';
 }
 

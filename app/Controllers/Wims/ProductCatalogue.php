@@ -119,3 +119,4 @@ class ProductCatalogue extends BaseController
         ]);
     }
 }
+

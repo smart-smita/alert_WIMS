@@ -103,3 +103,4 @@ class ProductsCatalogueController extends BaseController
         }
     }
 }
+

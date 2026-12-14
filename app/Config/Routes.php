@@ -304,6 +304,16 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->get('fragile', 'ProductCatalogue::fragile', ['filter' => 'wims_permit:products.product.view']);
     $routes->get('recall-trace', 'ProductCatalogue::recallTrace', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->get('recall-trace/(:num)', 'ProductCatalogue::recallTrace/$1', ['filter' => 'wims_permit:inventory.stock.view']);
+
+    $routes->get('inv', 'InventoryEngine::dashboard', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->get('inv/ledger', 'InventoryEngine::ledger', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->get('inv/transfer', 'InventoryEngine::transferForm', ['filter' => 'wims_permit:inventory.transfer.create']);
+    $routes->post('inv/transfer', 'InventoryEngine::executeTransfer', ['filter' => 'wims_permit:inventory.transfer.create']);
+    $routes->get('inv/adjustments', 'InventoryEngine::adjustments', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('inv/adjustments/request', 'InventoryEngine::requestAdjustment', ['filter' => 'wims_permit:inventory.adjustment.create']);
+    $routes->post('inv/adjustments/approve/(:num)', 'InventoryEngine::approveAdjustment/$1', ['filter' => 'wims_permit:inventory.adjustment.approve']);
+    $routes->get('inv/counts', 'InventoryEngine::counts', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('inv/counts/store', 'InventoryEngine::storeCount', ['filter' => 'wims_permit:inventory.adjustment.create']);
 });
 
 // WIMS REST API v1
@@ -375,6 +385,18 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('batches/(:num)/exception', 'ProductsCatalogueController::grantException/$1', ['filter' => 'wims_permit:inventory.expired.override']);
     $routes->get('expiry/dashboard', 'ProductsCatalogueController::expiryDashboard', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->post('expiry/thresholds', 'ProductsCatalogueController::saveThreshold', ['filter' => 'wims_permit:products.product.update']);
+
+    $routes->get('inventory/balances', 'InventoryController::balances', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->get('inventory/ledger', 'InventoryController::ledger', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('inventory/opening', 'InventoryController::opening', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('inventory/receipts', 'InventoryController::receive', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
+    $routes->post('inventory/issues', 'InventoryController::issue', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
+    $routes->post('inventory/transfers', 'InventoryController::transfer', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.transfer.create']]);
+    $routes->post('inventory/reserve', 'InventoryController::reserve', ['filter' => 'wims_permit:inventory.transfer.create']);
+    $routes->post('inventory/release', 'InventoryController::release', ['filter' => 'wims_permit:inventory.transfer.create']);
+    $routes->post('inventory/reverse', 'InventoryController::reverse', ['filter' => 'wims_permit:inventory.adjustment.approve']);
+    $routes->post('inventory/adjustments', 'InventoryController::requestAdjustment', ['filter' => 'wims_permit:inventory.adjustment.create']);
+    $routes->post('inventory/adjustments/(:num)/approve', 'InventoryController::approveAdjustment/$1', ['filter' => 'wims_permit:inventory.adjustment.approve']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

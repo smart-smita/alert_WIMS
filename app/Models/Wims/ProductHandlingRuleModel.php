@@ -19,3 +19,4 @@ class ProductHandlingRuleModel extends Model
         'pick_rule', 'min_shelf_life_days', 'updated_at',
     ];
 }
+

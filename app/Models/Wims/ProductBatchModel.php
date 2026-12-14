@@ -13,3 +13,4 @@ class ProductBatchModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'product_id', 'batch_no', 'mfg_date', 'expiry_date', 'status', 'last_notified_colour', 'quarantined_at', 'created_at', 'updated_at'];
 }
+
