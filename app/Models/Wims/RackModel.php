@@ -20,3 +20,4 @@ class RackModel extends Model
         'safety_status', 'status', 'created_at', 'updated_at',
     ];
 }
+

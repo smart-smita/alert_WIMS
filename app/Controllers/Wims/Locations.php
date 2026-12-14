@@ -135,3 +135,4 @@ class Locations extends BaseController
         ]);
     }
 }
+

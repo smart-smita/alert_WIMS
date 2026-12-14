@@ -13,3 +13,4 @@ class ZoneModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'zone_code', 'zone_name', 'zone_type', 'color_hex', 'status', 'created_at', 'updated_at'];
 }
+

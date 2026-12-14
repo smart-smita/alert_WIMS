@@ -13,3 +13,4 @@ class LevelModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'rack_id', 'bay_id', 'level_no', 'level_code', 'max_weight_kg', 'status', 'created_at'];
 }
+

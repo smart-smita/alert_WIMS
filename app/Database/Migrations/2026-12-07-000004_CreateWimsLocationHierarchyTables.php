@@ -294,3 +294,4 @@ class CreateWimsLocationHierarchyTables extends Migration
         $this->forge->dropTable('wims_rack_types', true);
     }
 }
+

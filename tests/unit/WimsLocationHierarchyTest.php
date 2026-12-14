@@ -104,3 +104,4 @@ final class WimsLocationHierarchyTest extends CIUnitTestCase
         $locSvc->assertPutawayAllowed(1, (int) $pos['id']);
     }
 }
+

@@ -13,3 +13,4 @@ class RackRowModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'zone_id', 'aisle_id', 'row_code', 'row_name', 'status', 'created_at', 'updated_at'];
 }
+

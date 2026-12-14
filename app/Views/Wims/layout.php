@@ -225,6 +225,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Products &amp; SKUs</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Clients &amp; Space</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsClients' ? 'active' : '' ?>" href="<?= base_url('wims/clients') ?>">
+                <i class="fas fa-handshake"></i>
+                <span>Clients</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsContracts' ? 'active' : '' ?>" href="<?= base_url('wims/client-contracts') ?>">
+                <i class="fas fa-file-contract"></i>
+                <span>Contracts</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsAllocations' ? 'active' : '' ?>" href="<?= base_url('wims/space-allocations') ?>">
+                <i class="fas fa-vector-square"></i>
+                <span>Space Allocations</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsUtilisation' ? 'active' : '' ?>" href="<?= base_url('wims/client-utilisation') ?>">
+                <i class="fas fa-chart-pie"></i>
+                <span>Client Utilisation</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Compliance</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsSafety' ? 'active' : '' ?>" href="<?= base_url('wims/safety') ?>">
                 <i class="fas fa-shield-alt"></i>

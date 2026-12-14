@@ -13,3 +13,4 @@ class RackTypeModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'code', 'name', 'description', 'status', 'created_at', 'updated_at'];
 }
+

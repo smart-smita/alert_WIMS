@@ -47,6 +47,12 @@ class WimsSecuritySeeder extends Seeder
             ['inventory.dispatch.create', 'inventory', 'dispatch', 'create', 'Dispatch stock'],
             ['inventory.adjustment.create', 'inventory', 'adjustment', 'create', 'Request stock adjustment'],
             ['inventory.adjustment.approve', 'inventory', 'adjustment', 'approve', 'Approve stock adjustment'],
+
+            ['clients.client.view', 'clients', 'client', 'view', 'View clients and contracts'],
+            ['clients.client.create', 'clients', 'client', 'create', 'Create clients and contracts'],
+            ['allocations.space.view', 'allocations', 'space', 'view', 'View space allocations and utilisation'],
+            ['allocations.space.create', 'allocations', 'space', 'create', 'Create space allocations and reservations'],
+            ['allocations.space.approve', 'allocations', 'space', 'approve', 'Approve space override requests'],
         ];
 
         $permIds = [];

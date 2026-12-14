@@ -21,3 +21,4 @@ class PositionModel extends Model
         'barcode_value', 'qr_value', 'qr_token', 'block_reason', 'status', 'created_at',
     ];
 }
+

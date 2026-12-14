@@ -66,3 +66,4 @@ final class LabelGeneratorService
         return sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">%s</svg>', $size, $size, $size, $size, implode('', $rects));
     }
 }
+

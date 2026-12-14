@@ -79,3 +79,4 @@ class LocationsController extends BaseController
         return $this->response->setJSON(['success' => true, 'data' => $pos]);
     }
 }
+

@@ -46,3 +46,4 @@ class WimsRackTypeSeeder extends Seeder
         }
     }
 }
+

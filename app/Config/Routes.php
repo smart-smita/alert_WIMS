@@ -282,6 +282,14 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->get('locations/labels/(:num)', 'Locations::labels/$1', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('locations/position', 'Locations::positionDetail', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('locations/position/(:segment)', 'Locations::positionDetail/$1', ['filter' => 'wims_permit:racks.rack.view']);
+
+    $routes->get('clients', 'Clients::index', ['filter' => 'wims_permit:clients.client.view']);
+    $routes->post('clients/store', 'Clients::store', ['filter' => 'wims_permit:clients.client.create']);
+    $routes->get('client-contracts', 'Clients::contracts', ['filter' => 'wims_permit:clients.client.view']);
+    $routes->post('client-contracts/store', 'Clients::storeContract', ['filter' => 'wims_permit:clients.client.create']);
+    $routes->get('space-allocations', 'Clients::allocations', ['filter' => 'wims_permit:allocations.space.view']);
+    $routes->post('space-allocations/store', 'Clients::storeAllocation', ['filter' => 'wims_permit:allocations.space.create']);
+    $routes->get('client-utilisation', 'Clients::utilisation', ['filter' => 'wims_permit:allocations.space.view']);
 });
 
 // WIMS REST API v1
@@ -323,6 +331,17 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('rack-rows', 'LocationsController::createRackRow', ['filter' => 'wims_permit:racks.rack.create']);
     $routes->post('racks/generate', 'LocationsController::generateRack', ['filter' => 'wims_permit:racks.rack.create']);
     $routes->get('search/locate/(:segment)', 'LocationsController::locate/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.rack.view']]);
+
+    $routes->get('clients', 'ClientsController::index', ['filter' => 'wims_permit:clients.client.view']);
+    $routes->post('clients', 'ClientsController::create', ['filter' => 'wims_permit:clients.client.create']);
+    $routes->get('client-contracts', 'ClientsController::contracts', ['filter' => 'wims_permit:clients.client.view']);
+    $routes->post('client-contracts', 'ClientsController::createContract', ['filter' => 'wims_permit:clients.client.create']);
+    $routes->get('space-allocations', 'ClientsController::allocations', ['filter' => 'wims_permit:allocations.space.view']);
+    $routes->post('space-allocations', 'ClientsController::createAllocation', ['filter' => 'wims_permit:allocations.space.create']);
+    $routes->post('space-reservations', 'ClientsController::createReservation', ['filter' => 'wims_permit:allocations.space.create']);
+    $routes->get('clients/(:num)/utilisation', 'ClientsController::utilisation/$1', ['filter' => 'wims_permit:allocations.space.view']);
+    $routes->post('space-overrides', 'ClientsController::requestOverride', ['filter' => 'wims_permit:allocations.space.create']);
+    $routes->post('space-overrides/(:num)/approve', 'ClientsController::approveOverride/$1', ['filter' => 'wims_permit:allocations.space.approve']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

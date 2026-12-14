@@ -8,3 +8,4 @@ All endpoints require `wims_auth`, `wims_tenant`, and `wims_permit:<code>`. `com
 - `POST /api/v1/rack-rows` (`racks.rack.create`)
 - `POST /api/v1/racks/generate` (`racks.rack.create`) — Atomically creates rack, bays, levels, and all `WH-Z-A-RR-RK-B-L-P` positions; returns `409 DUPLICATE_LOCATION_CODE` on collision.
 - `GET /api/v1/search/locate/{codeOrId}` (`racks.rack.view`, rate-limited) — Returns full hierarchy path, stored balances, free weight, free volume, and inspection status.
+

@@ -13,3 +13,4 @@ class AisleModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'zone_id', 'aisle_code', 'aisle_name', 'status', 'created_at', 'updated_at'];
 }
+
