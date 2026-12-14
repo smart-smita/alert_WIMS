@@ -65,6 +65,17 @@ class WimsSecuritySeeder extends Seeder
             ['hu.unit.scan', 'hu', 'unit', 'scan', 'Scan handling units'],
             ['hu.unit.pack', 'hu', 'unit', 'pack', 'Pack and unpack nested handling units'],
             ['hu.label.print', 'hu', 'label', 'print', 'Print handling unit barcode and QR labels'],
+
+            ['ops.equipment.view', 'ops', 'equipment', 'view', 'View equipment and maintenance calendar'],
+            ['ops.equipment.manage', 'ops', 'equipment', 'manage', 'Register, assign and maintain equipment'],
+            ['ops.people.view', 'ops', 'people', 'view', 'View employees, shifts and attendance'],
+            ['ops.people.manage', 'ops', 'people', 'manage', 'Manage employees and shifts'],
+            ['ops.attendance.checkin', 'ops', 'attendance', 'checkin', 'Check in/out and request attendance corrections'],
+            ['ops.attendance.approve', 'ops', 'attendance', 'approve', 'Approve attendance corrections and leave'],
+            ['ops.task.view', 'ops', 'task', 'view', 'View operations task board and productivity'],
+            ['ops.task.manage', 'ops', 'task', 'manage', 'Create, assign and cancel operations tasks'],
+            ['ops.task.execute', 'ops', 'task', 'execute', 'Start and complete assigned operations tasks'],
+            ['ops.task.verify', 'ops', 'task', 'verify', 'Verify or reject completed operations tasks'],
         ];
 
         $permIds = [];
@@ -97,6 +108,8 @@ class WimsSecuritySeeder extends Seeder
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create',
                 'inventory.dispatch.create', 'inventory.adjustment.approve',
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
+                'ops.equipment.view', 'ops.equipment.manage', 'ops.people.view', 'ops.people.manage',
+                'ops.attendance.checkin', 'ops.attendance.approve', 'ops.task.view', 'ops.task.manage', 'ops.task.verify',
             ]],
             ['supervisor', 'Supervisor', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
@@ -104,6 +117,8 @@ class WimsSecuritySeeder extends Seeder
                 'products.product.view', 'products.product.create',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
+                'ops.equipment.view', 'ops.equipment.manage', 'ops.people.view', 'ops.attendance.approve',
+                'ops.task.view', 'ops.task.manage', 'ops.task.verify',
             ]],
             ['inventory_executive', 'Inventory Executive', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
@@ -112,17 +127,21 @@ class WimsSecuritySeeder extends Seeder
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.adjustment.create',
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
-            ['hr_manager', 'HR Manager', 1, 0, ['users.user.view', 'users.user.create', 'users.user.update']],
+            ['hr_manager', 'HR Manager', 1, 0, [
+                'users.user.view', 'users.user.create', 'users.user.update',
+                'ops.people.view', 'ops.people.manage', 'ops.attendance.approve',
+            ]],
             ['operator', 'Operator', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view',
                 'racks.safety.view', 'racks.safety.inspect', 'racks.safety.report_damage',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
                 'hu.unit.view', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
+                'ops.equipment.view', 'ops.attendance.checkin', 'ops.task.view', 'ops.task.execute',
             ]],
             ['auditor', 'Auditor', 1, 1, [
                 'companies.company.view', 'users.user.view', 'roles.role.view', 'permissions.permission.view',
                 'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'racks.safety.view', 'products.product.view', 'inventory.stock.view',
-                'hu.unit.view',
+                'hu.unit.view', 'ops.equipment.view', 'ops.people.view', 'ops.task.view',
             ]],
         ];
 

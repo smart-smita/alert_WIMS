@@ -362,6 +362,24 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('safety/maintenance/(:num)/complete', 'RackSafety::completeMaintenance/$1', ['filter' => 'wims_permit:racks.safety.maintenance']);
     $routes->post('safety/rack/(:num)/clear', 'RackSafety::clearBlock/$1', ['filter' => 'wims_permit:racks.safety.clear']);
     $routes->get('safety/history', 'RackSafety::history', ['filter' => 'wims_permit:racks.safety.view']);
+
+    $routes->get('ops/equipment', 'OperationsSupport::equipment', ['filter' => 'wims_permit:ops.equipment.view']);
+    $routes->post('ops/equipment/store', 'OperationsSupport::storeEquipment', ['filter' => 'wims_permit:ops.equipment.manage']);
+    $routes->get('ops/maintenance-calendar', 'OperationsSupport::maintenanceCalendar', ['filter' => 'wims_permit:ops.equipment.view']);
+    $routes->post('ops/maintenance-calendar/store', 'OperationsSupport::storeMaintenancePlan', ['filter' => 'wims_permit:ops.equipment.manage']);
+    $routes->get('ops/employees', 'OperationsSupport::employees', ['filter' => 'wims_permit:ops.people.view']);
+    $routes->post('ops/employees/store', 'OperationsSupport::storeEmployee', ['filter' => 'wims_permit:ops.people.manage']);
+    $routes->get('ops/shifts', 'OperationsSupport::shifts', ['filter' => 'wims_permit:ops.people.view']);
+    $routes->post('ops/shifts/store', 'OperationsSupport::storeShift', ['filter' => 'wims_permit:ops.people.manage']);
+    $routes->get('ops/attendance', 'OperationsSupport::attendance', ['filter' => 'wims_permit:ops.people.view']);
+    $routes->post('ops/attendance/checkin', 'OperationsSupport::checkIn', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->post('ops/attendance/checkout', 'OperationsSupport::checkOut', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->get('ops/corrections', 'OperationsSupport::corrections', ['filter' => 'wims_permit:ops.people.view']);
+    $routes->post('ops/corrections/store', 'OperationsSupport::storeCorrection', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->post('ops/corrections/(:num)/approve', 'OperationsSupport::approveCorrection/$1', ['filter' => 'wims_permit:ops.attendance.approve']);
+    $routes->get('ops/tasks', 'OperationsSupport::tasks', ['filter' => 'wims_permit:ops.task.view']);
+    $routes->post('ops/tasks/store', 'OperationsSupport::storeTask', ['filter' => 'wims_permit:ops.task.manage']);
+    $routes->get('ops/productivity', 'OperationsSupport::productivity', ['filter' => 'wims_permit:ops.task.view']);
 });
 
 // WIMS REST API v1
@@ -477,6 +495,19 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('safety/maintenance', 'RackSafetyController::assignMaintenance', ['filter' => 'wims_permit:racks.safety.maintenance']);
     $routes->post('safety/maintenance/(:num)/complete', 'RackSafetyController::completeMaintenance/$1', ['filter' => 'wims_permit:racks.safety.maintenance']);
     $routes->post('safety/racks/(:num)/clear', 'RackSafetyController::clearBlock/$1', ['filter' => 'wims_permit:racks.safety.clear']);
+
+    $routes->post('ops/equipment', 'OperationsSupportController::registerEquipment', ['filter' => 'wims_permit:ops.equipment.manage']);
+    $routes->get('ops/equipment/alerts', 'OperationsSupportController::maintenanceAlerts', ['filter' => 'wims_permit:ops.equipment.view']);
+    $routes->get('ops/employees', 'OperationsSupportController::employees', ['filter' => 'wims_permit:ops.people.view']);
+    $routes->post('ops/employees', 'OperationsSupportController::createEmployee', ['filter' => 'wims_permit:ops.people.manage']);
+    $routes->post('ops/attendance/check-in', 'OperationsSupportController::checkIn', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->post('ops/attendance/check-out', 'OperationsSupportController::checkOut', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->post('ops/attendance/corrections', 'OperationsSupportController::requestCorrection', ['filter' => 'wims_permit:ops.attendance.checkin']);
+    $routes->post('ops/attendance/corrections/(:num)/approve', 'OperationsSupportController::approveCorrection/$1', ['filter' => 'wims_permit:ops.attendance.approve']);
+    $routes->post('ops/tasks', 'OperationsSupportController::createTask', ['filter' => 'wims_permit:ops.task.manage']);
+    $routes->post('ops/tasks/(:num)/start', 'OperationsSupportController::startTask/$1', ['filter' => 'wims_permit:ops.task.execute']);
+    $routes->post('ops/tasks/(:num)/complete', 'OperationsSupportController::completeTask/$1', ['filter' => 'wims_permit:ops.task.execute']);
+    $routes->post('ops/tasks/(:num)/verify', 'OperationsSupportController::verifyTask/$1', ['filter' => 'wims_permit:ops.task.verify']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

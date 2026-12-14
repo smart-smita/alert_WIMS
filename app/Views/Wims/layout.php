@@ -371,6 +371,40 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Rack Status History</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Operations Support</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsEquipment' ? 'active' : '' ?>" href="<?= base_url('wims/ops/equipment') ?>">
+                <i class="fas fa-forklift"></i>
+                <span>Equipment</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsMaintCal' ? 'active' : '' ?>" href="<?= base_url('wims/ops/maintenance-calendar') ?>">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Maintenance Calendar</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsEmployees' ? 'active' : '' ?>" href="<?= base_url('wims/ops/employees') ?>">
+                <i class="fas fa-id-badge"></i>
+                <span>Employees</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsShifts' ? 'active' : '' ?>" href="<?= base_url('wims/ops/shifts') ?>">
+                <i class="fas fa-clock"></i>
+                <span>Shifts</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsAttendance' ? 'active' : '' ?>" href="<?= base_url('wims/ops/attendance') ?>">
+                <i class="fas fa-user-check"></i>
+                <span>Attendance</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsCorrections' ? 'active' : '' ?>" href="<?= base_url('wims/ops/corrections') ?>">
+                <i class="fas fa-user-edit"></i>
+                <span>Corrections</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsTasks' ? 'active' : '' ?>" href="<?= base_url('wims/ops/tasks') ?>">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Task Board</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOpsProductivity' ? 'active' : '' ?>" href="<?= base_url('wims/ops/productivity') ?>">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Productivity</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Security &amp; Tenancy</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsCompanies' ? 'active' : '' ?>" href="<?= base_url('wims/companies') ?>">
                 <i class="fas fa-building"></i>
