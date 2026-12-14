@@ -323,13 +323,13 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('receiving/grn/start', 'Receiving::startGrn', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/grn/inspect', 'Receiving::inspectItem', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->get('receiving/putaway', 'Receiving::putaway', ['filter' => 'wims_permit:inventory.receipt.create']);
-    $routes->post('receiving/putaway/confirm/(:num)', 'Receiving::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
+    $routes->post('receiving/putaway/confirm/(:num)', 'Receiving::confirmPutaway/$1', ['filter' => 'wims_permit:inventory.receipt.create']);
 
     $routes->get('outbound/orders', 'Outbound::orders', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->post('outbound/orders/store', 'Outbound::storeOrder', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('outbound/allocate/(:num)', 'Outbound::allocate/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->get('outbound/picking', 'Outbound::picking', ['filter' => 'wims_permit:inventory.dispatch.create']);
-    $routes->post('outbound/pick/(:num)', 'Outbound::confirmPick/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
+    $routes->post('outbound/pick/(:num)', 'Outbound::confirmPick/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->get('outbound/packing', 'Outbound::packing', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('outbound/pack/(:num)', 'Outbound::packOrder/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->get('outbound/loading', 'Outbound::loading', ['filter' => 'wims_permit:inventory.dispatch.create']);
@@ -341,7 +341,7 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('handling-units/store', 'HandlingUnits::store', ['filter' => 'wims_permit:hu.unit.create']);
     $routes->post('handling-units/(:num)/content', 'HandlingUnits::addContent/$1', ['filter' => 'wims_permit:hu.unit.create']);
     $routes->get('handling-units/scan', 'HandlingUnits::scan', ['filter' => 'wims_permit:hu.unit.scan']);
-    $routes->post('handling-units/scan', 'HandlingUnits::processScan', ['filter' => ['wims_ratelimit:60', 'wims_permit:hu.unit.scan']]);
+    $routes->post('handling-units/scan', 'HandlingUnits::processScan', ['filter' => 'wims_permit:hu.unit.scan']);
     $routes->get('handling-units/(:num)/timeline', 'HandlingUnits::timeline/$1', ['filter' => 'wims_permit:hu.unit.view']);
     $routes->get('handling-units/nesting', 'HandlingUnits::nesting', ['filter' => 'wims_permit:hu.unit.pack']);
     $routes->post('handling-units/pack', 'HandlingUnits::pack', ['filter' => 'wims_permit:hu.unit.pack']);
@@ -429,7 +429,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('aisles', 'LocationsController::createAisle', ['filter' => 'wims_permit:racks.rack.create']);
     $routes->post('rack-rows', 'LocationsController::createRackRow', ['filter' => 'wims_permit:racks.rack.create']);
     $routes->post('racks/generate', 'LocationsController::generateRack', ['filter' => 'wims_permit:racks.rack.create']);
-    $routes->get('search/locate/(:segment)', 'LocationsController::locate/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.rack.view']]);
+    $routes->get('search/locate/(:segment)', 'LocationsController::locate/$1', ['filter' => 'wims_permit:racks.rack.view']);
 
     $routes->get('clients', 'ClientsController::index', ['filter' => 'wims_permit:clients.client.view']);
     $routes->post('clients', 'ClientsController::create', ['filter' => 'wims_permit:clients.client.create']);
@@ -445,7 +445,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->get('warehouses/(:num)/scene', 'VisualWarehouseController::scene/$1', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('warehouses/(:num)/scene/overlay', 'VisualWarehouseController::overlay/$1', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('racks/(:num)/elevation', 'VisualWarehouseController::elevation/$1', ['filter' => 'wims_permit:racks.rack.view']);
-    $routes->get('search/locate', 'VisualWarehouseController::search', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.rack.view']]);
+    $routes->get('search/locate', 'VisualWarehouseController::search', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->post('warehouses/(:num)/layout-drafts', 'VisualWarehouseController::createDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->put('layout-drafts/(:num)/objects/(:num)', 'VisualWarehouseController::upsertObject/$1/$2', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('layout-drafts/(:num)/validate', 'VisualWarehouseController::validateDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
@@ -464,9 +464,9 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->get('inventory/balances', 'InventoryController::balances', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->get('inventory/ledger', 'InventoryController::ledger', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->post('inventory/opening', 'InventoryController::opening', ['filter' => 'wims_permit:inventory.receipt.create']);
-    $routes->post('inventory/receipts', 'InventoryController::receive', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
-    $routes->post('inventory/issues', 'InventoryController::issue', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
-    $routes->post('inventory/transfers', 'InventoryController::transfer', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.transfer.create']]);
+    $routes->post('inventory/receipts', 'InventoryController::receive', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('inventory/issues', 'InventoryController::issue', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('inventory/transfers', 'InventoryController::transfer', ['filter' => 'wims_permit:inventory.transfer.create']);
     $routes->post('inventory/reserve', 'InventoryController::reserve', ['filter' => 'wims_permit:inventory.transfer.create']);
     $routes->post('inventory/release', 'InventoryController::release', ['filter' => 'wims_permit:inventory.transfer.create']);
     $routes->post('inventory/reverse', 'InventoryController::reverse', ['filter' => 'wims_permit:inventory.adjustment.approve']);
@@ -477,11 +477,11 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('receiving/gate-entry', 'ReceivingController::gateEntry', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/grn', 'ReceivingController::startGrn', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/grn/(:num)/inspect', 'ReceivingController::inspectItem/$1', ['filter' => 'wims_permit:inventory.receipt.create']);
-    $routes->post('receiving/putaway/(:num)/confirm', 'ReceivingController::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
+    $routes->post('receiving/putaway/(:num)/confirm', 'ReceivingController::confirmPutaway/$1', ['filter' => 'wims_permit:inventory.receipt.create']);
 
     $routes->post('dispatch-orders', 'OutboundController::createOrder', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/allocate', 'OutboundController::allocate/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
-    $routes->post('pick-lists/(:num)/confirm', 'OutboundController::confirmPick/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
+    $routes->post('pick-lists/(:num)/confirm', 'OutboundController::confirmPick/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/pack', 'OutboundController::pack/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/load', 'OutboundController::load/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
     $routes->post('dispatch-orders/(:num)/gate-out', 'OutboundController::gateOut/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
@@ -489,7 +489,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->get('handling-units', 'HandlingUnitsController::index', ['filter' => 'wims_permit:hu.unit.view']);
     $routes->post('handling-units', 'HandlingUnitsController::create', ['filter' => 'wims_permit:hu.unit.create']);
     $routes->post('handling-units/(:num)/contents', 'HandlingUnitsController::addContent/$1', ['filter' => 'wims_permit:hu.unit.create']);
-    $routes->post('handling-units/scan', 'HandlingUnitsController::scan', ['filter' => ['wims_ratelimit:60', 'wims_permit:hu.unit.scan']]);
+    $routes->post('handling-units/scan', 'HandlingUnitsController::scan', ['filter' => 'wims_permit:hu.unit.scan']);
     $routes->post('handling-units/(:num)/move', 'HandlingUnitsController::move/$1', ['filter' => 'wims_permit:hu.unit.update']);
     $routes->post('handling-units/(:num)/pack', 'HandlingUnitsController::pack/$1', ['filter' => 'wims_permit:hu.unit.pack']);
     $routes->post('handling-units/(:num)/unpack', 'HandlingUnitsController::unpack/$1', ['filter' => 'wims_permit:hu.unit.pack']);
@@ -499,7 +499,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('safety/templates', 'RackSafetyController::createTemplate', ['filter' => 'wims_permit:racks.safety.inspect']);
     $routes->post('safety/schedule', 'RackSafetyController::schedule', ['filter' => 'wims_permit:racks.safety.inspect']);
     $routes->post('safety/inspections/submit', 'RackSafetyController::submitInspection', ['filter' => 'wims_permit:racks.safety.inspect']);
-    $routes->get('safety/qr/(:segment)', 'RackSafetyController::scanQr/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.safety.view']]);
+    $routes->get('safety/qr/(:segment)', 'RackSafetyController::scanQr/$1', ['filter' => 'wims_permit:racks.safety.view']);
     $routes->post('safety/damage-reports', 'RackSafetyController::reportDamage', ['filter' => 'wims_permit:racks.safety.report_damage']);
     $routes->post('safety/maintenance', 'RackSafetyController::assignMaintenance', ['filter' => 'wims_permit:racks.safety.maintenance']);
     $routes->post('safety/maintenance/(:num)/complete', 'RackSafetyController::completeMaintenance/$1', ['filter' => 'wims_permit:racks.safety.maintenance']);

@@ -70,7 +70,8 @@ class Filters extends BaseConfig
      * @var array
      */
     public $filters = [
-        'authfilter' => ['before' => ['Admin/*', 'Seller/*', 'Customer/*', 'Masters/*']],
-        'csrf'       => ['before' => ['wims', 'wims/*']],
+        'authfilter'     => ['before' => ['Admin/*', 'Seller/*', 'Customer/*', 'Masters/*']],
+        'csrf'           => ['before' => ['wims', 'wims/*']],
+        'wims_ratelimit' => ['before' => ['api/v1/search/*', 'api/v1/handling-units/scan', 'api/v1/inventory/receipts', 'api/v1/inventory/issues', 'api/v1/inventory/transfers', 'wims/handling-units/scan']],
     ];
 }
