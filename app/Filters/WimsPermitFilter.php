@@ -23,6 +23,17 @@ class WimsPermitFilter implements FilterInterface
         }
 
         $ctx = TenantContext::current();
+        if ($ctx->userId === 0) {
+            $authRes = (new WimsAuthFilter())->before($request);
+            if ($authRes !== null) {
+                return $authRes;
+            }
+            $tenantRes = (new WimsTenantFilter())->before($request);
+            if ($tenantRes !== null) {
+                return $tenantRes;
+            }
+            $ctx = TenantContext::current();
+        }
         $db  = Database::connect();
 
         $allowed = (new PermissionService($db))->userHasPermission(

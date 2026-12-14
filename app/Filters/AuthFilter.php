@@ -44,9 +44,11 @@ class AuthFilter implements FilterInterface
             $lastActivitySync = (int)($session->get('_last_activity_sync') ?? 0);
             if (($nowTs - $lastActivitySync) >= 60) {
                 $db = $db ?? \Config\Database::connect();
-                $db->table('alert_login_history')
-                   ->where('session_id', session_id())
-                   ->update(['last_activity' => date('Y-m-d H:i:s')]);
+                if ($db->tableExists('alert_login_history')) {
+                    $db->table('alert_login_history')
+                       ->where('session_id', session_id())
+                       ->update(['last_activity' => date('Y-m-d H:i:s')]);
+                }
                 $session->set('_last_activity_sync', $nowTs);
             }
         }

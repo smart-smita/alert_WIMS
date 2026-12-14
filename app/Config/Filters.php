@@ -42,7 +42,7 @@ class Filters extends BaseConfig
     public $globals = [
         'before' => [
             'honeypot',
-            'csrf' => ['except' => ['api/v1/*', 'wims/safety/execute']],
+            'csrf' => ['except' => ['api/v1/*', 'wims/safety/execute', 'Login/*']],
         ],
         'after' => [
             'toolbar',
@@ -71,6 +71,6 @@ class Filters extends BaseConfig
      * @var array
      */
     public $filters = [
-                'authfilter' => ['before' => ['Admin/*','Seller/*','Customer/*','Masters/*','wims','wims/*']]
+        'authfilter' => ['before' => ['Admin/*', 'Seller/*', 'Customer/*', 'Masters/*']],
     ];
 }

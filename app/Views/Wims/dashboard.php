@@ -193,7 +193,7 @@
                         <td><?= esc($t['sku'] . ' - ' . $t['product_name']) ?></td>
                         <td><?= esc(($t['from_code'] ?: 'INBOUND') . ' → ' . ($t['to_code'] ?: 'OUTBOUND')) ?></td>
                         <td class="fw-bold"><?= number_format((float)$t['qty'], 2) ?></td>
-                        <td><?= esc($t['performed_by_name']) ?></td>
+                        <td><?= esc($t['performed_by_name'] ?? ('User #' . ($t['created_by'] ?? '-'))) ?></td>
                     </tr>
                 <?php endforeach; endif; ?>
             </tbody>

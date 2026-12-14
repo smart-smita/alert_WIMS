@@ -148,8 +148,8 @@
                     <tr>
                         <td><strong><?= esc($b['sku']) ?></strong> &mdash; <?= esc($b['product_name']) ?></td>
                         <td><span class="badge badge-light-dark"><?= esc($b['location_code']) ?></span></td>
-                        <td><?= esc($b['batch_no']) ?></td>
-                        <td><?= esc($b['expiry_date'] ?: '-') ?></td>
+                        <td><?= esc($b['batch_no'] ?? '-') ?></td>
+                        <td><?= esc(($b['expiry_date'] ?? '') ?: '-') ?></td>
                         <td class="fw-bold"><?= number_format((float)$b['qty_on_hand'], 2) ?> <?= esc($b['uom']) ?></td>
                         <td><?= number_format((float)$b['qty_reserved'], 2) ?></td>
                     </tr>
@@ -186,9 +186,9 @@
                         <td><?= esc($t['reference_no']) ?></td>
                         <td><?= esc($t['sku'] . ' - ' . $t['product_name']) ?></td>
                         <td><?= esc(($t['from_code'] ?: 'INBOUND') . ' → ' . ($t['to_code'] ?: 'OUTBOUND')) ?></td>
-                        <td><?= esc($t['batch_no']) ?></td>
+                        <td><?= esc($t['batch_no'] ?? '-') ?></td>
                         <td class="fw-bold"><?= number_format((float)$t['qty'], 2) ?></td>
-                        <td><?= esc($t['performed_by_name']) ?></td>
+                        <td><?= esc($t['performed_by_name'] ?? ('User #' . ($t['created_by'] ?? '-'))) ?></td>
                     </tr>
                 <?php endforeach; endif; ?>
             </tbody>

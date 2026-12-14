@@ -41,16 +41,17 @@ class Dashboard extends WimsBaseController
         $totalUnits = (float) ($balBuilder->get()->getRowArray()['qty_on_hand'] ?? 0);
 
         $expiringBuilder = $this->db->table('wims_inventory_balances b')
-            ->select('b.*, p.sku, p.product_name, pos.location_code')
+            ->select('b.*, p.sku, p.product_name, pos.location_code, pb.expiry_date, pb.batch_no')
             ->join('wims_products p', 'p.id = b.product_id', 'left')
             ->join('wims_positions pos', 'pos.id = b.position_id', 'left')
+            ->join('wims_product_batches pb', 'pb.id = b.batch_id', 'left')
             ->where('b.qty_on_hand >', 0)
-            ->where('b.expiry_date IS NOT NULL', null, false)
-            ->where('b.expiry_date <=', date('Y-m-d', strtotime('+30 days')));
+            ->where('pb.expiry_date IS NOT NULL', null, false)
+            ->where('pb.expiry_date <=', date('Y-m-d', strtotime('+30 days')));
         if ($selectedWhId > 0) {
             $expiringBuilder->where('b.warehouse_id', $selectedWhId);
         }
-        $expiringItems = $expiringBuilder->orderBy('b.expiry_date', 'ASC')->limit(10)->get()->getResultArray();
+        $expiringItems = $expiringBuilder->orderBy('pb.expiry_date', 'ASC')->limit(10)->get()->getResultArray();
 
         $safetyBuilder = $this->db->table('wims_rack_inspections i')
             ->select('i.*, r.rack_code, w.warehouse_name')
