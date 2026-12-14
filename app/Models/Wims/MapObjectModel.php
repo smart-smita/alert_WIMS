@@ -17,3 +17,4 @@ class MapObjectModel extends Model
         'depth', 'rotation', 'visible', 'created_at', 'updated_at',
     ];
 }
+

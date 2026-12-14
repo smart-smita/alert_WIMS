@@ -11,3 +11,4 @@ All endpoints require `wims_auth`, `wims_tenant`, and `wims_permit:<code>`. Coor
 - `POST /api/v1/layout-drafts/{id}/validate` (`warehouses.warehouse.update`) — Validates boundary, height, 2D overlap, and approved load limits.
 - `POST /api/v1/layout-drafts/{id}/publish` (`warehouses.warehouse.update`) — Blocks with `409 RELOCATION_REQUIRED:{reqId}` and generates `wims_relocation_requests` + `wims_relocation_lines` if stocked racks are moved or removed.
 - `GET /api/v1/warehouses/{id}/layout-versions` (`racks.rack.view`)
+

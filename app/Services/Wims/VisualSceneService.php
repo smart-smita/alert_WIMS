@@ -250,3 +250,4 @@ final class VisualSceneService
         return ['color' => 'green', 'status_text' => 'Empty (0%)'];
     }
 }
+

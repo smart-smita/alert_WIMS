@@ -232,9 +232,21 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-cubes"></i>
                 <span>Warehouses &amp; Racks</span>
             </a>
-            <a class="wims-nav-link <?= $activeTag === 'WimsProducts' ? 'active' : '' ?>" href="<?= base_url('wims/products') ?>">
+            <a class="wims-nav-link <?= $activeTag === 'WimsProducts' ? 'active' : '' ?>" href="<?= base_url('wims/catalogue') ?>">
                 <i class="fas fa-barcode"></i>
-                <span>Products &amp; SKUs</span>
+                <span>Products &amp; Rules</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsExpiry' ? 'active' : '' ?>" href="<?= base_url('wims/expiry') ?>">
+                <i class="fas fa-hourglass-half"></i>
+                <span>Expiry Dashboard</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsFragile' ? 'active' : '' ?>" href="<?= base_url('wims/fragile') ?>">
+                <i class="fas fa-wine-glass-alt"></i>
+                <span>Fragile &amp; Hazardous</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsRecall' ? 'active' : '' ?>" href="<?= base_url('wims/recall-trace') ?>">
+                <i class="fas fa-search-location"></i>
+                <span>Recall Trace</span>
             </a>
 
             <div class="wims-nav-label mt-3">Clients &amp; Space</div>

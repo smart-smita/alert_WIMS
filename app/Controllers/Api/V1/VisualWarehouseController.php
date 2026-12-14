@@ -119,3 +119,4 @@ class VisualWarehouseController extends BaseController
         ]);
     }
 }
+

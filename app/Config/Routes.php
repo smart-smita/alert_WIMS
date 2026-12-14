@@ -294,6 +294,16 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->get('visual/2d', 'VisualWarehouse::map2d', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('visual/3d', 'VisualWarehouse::view3d', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->get('visual/editor', 'VisualWarehouse::editor', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+
+    $routes->get('catalogue', 'ProductCatalogue::index', ['filter' => 'wims_permit:products.product.view']);
+    $routes->post('catalogue/store', 'ProductCatalogue::store', ['filter' => 'wims_permit:products.product.create']);
+    $routes->post('catalogue/rules/(:num)', 'ProductCatalogue::saveRules/$1', ['filter' => 'wims_permit:products.product.update']);
+    $routes->get('expiry', 'ProductCatalogue::expiryDashboard', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('expiry/batch', 'ProductCatalogue::storeBatch', ['filter' => 'wims_permit:products.product.create']);
+    $routes->post('expiry/threshold', 'ProductCatalogue::saveThreshold', ['filter' => 'wims_permit:products.product.update']);
+    $routes->get('fragile', 'ProductCatalogue::fragile', ['filter' => 'wims_permit:products.product.view']);
+    $routes->get('recall-trace', 'ProductCatalogue::recallTrace', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->get('recall-trace/(:num)', 'ProductCatalogue::recallTrace/$1', ['filter' => 'wims_permit:inventory.stock.view']);
 });
 
 // WIMS REST API v1
@@ -356,6 +366,15 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('layout-drafts/(:num)/validate', 'VisualWarehouseController::validateDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('layout-drafts/(:num)/publish', 'VisualWarehouseController::publishDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->get('warehouses/(:num)/layout-versions', 'VisualWarehouseController::versions/$1', ['filter' => 'wims_permit:racks.rack.view']);
+
+    $routes->get('products', 'ProductsCatalogueController::index', ['filter' => 'wims_permit:products.product.view']);
+    $routes->post('products', 'ProductsCatalogueController::create', ['filter' => 'wims_permit:products.product.create']);
+    $routes->put('products/(:num)/handling-rules', 'ProductsCatalogueController::saveHandlingRules/$1', ['filter' => 'wims_permit:products.product.update']);
+    $routes->post('batches', 'ProductsCatalogueController::createBatch', ['filter' => 'wims_permit:products.product.create']);
+    $routes->get('batches/(:num)/trace', 'ProductsCatalogueController::trace/$1', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('batches/(:num)/exception', 'ProductsCatalogueController::grantException/$1', ['filter' => 'wims_permit:inventory.expired.override']);
+    $routes->get('expiry/dashboard', 'ProductsCatalogueController::expiryDashboard', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('expiry/thresholds', 'ProductsCatalogueController::saveThreshold', ['filter' => 'wims_permit:products.product.update']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

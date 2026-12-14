@@ -13,3 +13,4 @@ class RelocationRequestModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'layout_version_id', 'status', 'requested_by', 'reason', 'created_at', 'updated_at'];
 }
+

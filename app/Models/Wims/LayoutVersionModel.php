@@ -13,3 +13,4 @@ class LayoutVersionModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'version_number', 'status', 'author_id', 'reason', 'published_by', 'published_at', 'created_at', 'updated_at'];
 }
+

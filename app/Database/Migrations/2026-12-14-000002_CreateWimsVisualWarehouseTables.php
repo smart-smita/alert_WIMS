@@ -95,3 +95,4 @@ class CreateWimsVisualWarehouseTables extends Migration
         $this->forge->dropTable('wims_layout_versions', true);
     }
 }
+

@@ -123,3 +123,4 @@ final class WimsVisualWarehouseTest extends CIUnitTestCase
         $this->assertSame(1, $db->table('wims_relocation_lines')->where('rack_id', $rack['rack_id'])->countAllResults());
     }
 }
+

@@ -47,6 +47,7 @@ class WimsSecuritySeeder extends Seeder
             ['inventory.dispatch.create', 'inventory', 'dispatch', 'create', 'Dispatch stock'],
             ['inventory.adjustment.create', 'inventory', 'adjustment', 'create', 'Request stock adjustment'],
             ['inventory.adjustment.approve', 'inventory', 'adjustment', 'approve', 'Approve stock adjustment'],
+            ['inventory.expired.override', 'inventory', 'expired', 'override', 'Approve expired stock exception'],
 
             ['clients.client.view', 'clients', 'client', 'view', 'View clients and contracts'],
             ['clients.client.create', 'clients', 'client', 'create', 'Create clients and contracts'],
