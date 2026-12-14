@@ -13,3 +13,4 @@ class ExpectedReceiptModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'client_id', 'receipt_no', 'supplier_name', 'expected_date', 'status', 'created_by', 'created_at', 'updated_at'];
 }
+

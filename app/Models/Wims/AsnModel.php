@@ -13,3 +13,4 @@ class AsnModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'expected_receipt_id', 'asn_no', 'carrier_name', 'vehicle_no', 'eta_at', 'status', 'created_at', 'updated_at'];
 }
+

@@ -144,3 +144,4 @@ class CreateWimsReceivingTables extends Migration
         $this->forge->dropTable('wims_expected_receipts', true);
     }
 }
+

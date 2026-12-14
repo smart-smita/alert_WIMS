@@ -27,5 +27,9 @@ final class WimsStatus
     public const INV_DAMAGED     = 'damaged';
     public const INV_BLOCKED     = 'blocked';
     public const INV_RETURNED    = 'returned';
+
+    public const PKG_NOT_SHIPPED = 'not_shipped';
+    public const PKG_SHIPPED     = 'shipped';
+    public const PKG_DELIVERED   = 'delivered';
 }
 

@@ -324,6 +324,18 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('receiving/grn/inspect', 'Receiving::inspectItem', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->get('receiving/putaway', 'Receiving::putaway', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/putaway/confirm/(:num)', 'Receiving::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
+
+    $routes->get('outbound/orders', 'Outbound::orders', ['filter' => 'wims_permit:inventory.stock.view']);
+    $routes->post('outbound/orders/store', 'Outbound::storeOrder', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('outbound/allocate/(:num)', 'Outbound::allocate/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->get('outbound/picking', 'Outbound::picking', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('outbound/pick/(:num)', 'Outbound::confirmPick/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
+    $routes->get('outbound/packing', 'Outbound::packing', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('outbound/pack/(:num)', 'Outbound::packOrder/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->get('outbound/loading', 'Outbound::loading', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('outbound/load/(:num)', 'Outbound::loadVehicle/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('outbound/gate-out/(:num)', 'Outbound::gateOut/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->get('outbound/document/(:num)', 'Outbound::document/$1', ['filter' => 'wims_permit:inventory.stock.view']);
 });
 
 // WIMS REST API v1
@@ -413,6 +425,13 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('receiving/grn', 'ReceivingController::startGrn', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/grn/(:num)/inspect', 'ReceivingController::inspectItem/$1', ['filter' => 'wims_permit:inventory.receipt.create']);
     $routes->post('receiving/putaway/(:num)/confirm', 'ReceivingController::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
+
+    $routes->post('dispatch-orders', 'OutboundController::createOrder', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('dispatch-orders/(:num)/allocate', 'OutboundController::allocate/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('pick-lists/(:num)/confirm', 'OutboundController::confirmPick/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.dispatch.create']]);
+    $routes->post('dispatch-orders/(:num)/pack', 'OutboundController::pack/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('dispatch-orders/(:num)/load', 'OutboundController::load/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
+    $routes->post('dispatch-orders/(:num)/gate-out', 'OutboundController::gateOut/$1', ['filter' => 'wims_permit:inventory.dispatch.create']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

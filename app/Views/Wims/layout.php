@@ -249,6 +249,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Putaway Scan</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Outbound Dispatch</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOutboundOrders' ? 'active' : '' ?>" href="<?= base_url('wims/outbound/orders') ?>">
+                <i class="fas fa-shipping-fast"></i>
+                <span>Dispatch Orders</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOutboundPicking' ? 'active' : '' ?>" href="<?= base_url('wims/outbound/picking') ?>">
+                <i class="fas fa-tasks"></i>
+                <span>Pick Lists</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOutboundPacking' ? 'active' : '' ?>" href="<?= base_url('wims/outbound/packing') ?>">
+                <i class="fas fa-box-open"></i>
+                <span>Packing &amp; Labels</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsOutboundLoading' ? 'active' : '' ?>" href="<?= base_url('wims/outbound/loading') ?>">
+                <i class="fas fa-truck"></i>
+                <span>Loading &amp; Gate-Out</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Configuration</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsWarehouses' ? 'active' : '' ?>" href="<?= base_url('wims/warehouses') ?>">
                 <i class="fas fa-industry"></i>

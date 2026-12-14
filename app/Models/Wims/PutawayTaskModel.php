@@ -13,3 +13,4 @@ class PutawayTaskModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'goods_receipt_item_id', 'client_id', 'product_id', 'batch_id', 'qty', 'stock_status', 'recommended_position_id', 'actual_position_id', 'override_reason', 'status', 'confirmed_by', 'confirmed_at', 'txn_id', 'created_at'];
 }
+

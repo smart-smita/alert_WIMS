@@ -13,3 +13,4 @@ class GoodsReceiptModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'client_id', 'expected_receipt_id', 'gate_log_id', 'grn_no', 'status', 'received_by', 'created_at', 'updated_at'];
 }
+

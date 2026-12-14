@@ -129,3 +129,4 @@ final class WimsReceivingTest extends CIUnitTestCase
         $rcv->confirmPutaway($taskOver, $posR1[0]['location_code'], 'idem-over-1', $ctx);
     }
 }
+
