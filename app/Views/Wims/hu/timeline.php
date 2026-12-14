@@ -32,7 +32,8 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header"><h5 class="card-title mb-0">Contents (Unique item_ref Preserved)</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/handling-units/' . (int) $handling_unit['id'] . '/content') ?>" class="row g-2 mb-3">
+                <form method="post" action="<?= base_url('wims/handling-units/' . (int) $handling_unit['id'] . '/content') ?>
+    <?= csrf_field() ?>" class="row g-2 mb-3">
                     <div class="col-5"><input type="text" name="item_ref" class="form-control form-control-sm" placeholder="Unique item_ref" required /></div>
                     <div class="col-4"><input type="number" step="0.0001" name="qty" class="form-control form-control-sm" value="1" required /></div>
                     <div class="col-3"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>

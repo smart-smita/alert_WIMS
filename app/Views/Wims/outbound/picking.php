@@ -24,7 +24,8 @@
                         Target Qty: <strong><?= number_format((float) $l['target_qty'], 2) ?></strong>
                     </div>
                     <?php if ($l['status'] === 'pending'): ?>
-                        <form method="post" action="<?= base_url('wims/outbound/pick/' . (int) $l['id']) ?>">
+                        <form method="post" action="<?= base_url('wims/outbound/pick/' . (int) $l['id']) ?>
+    <?= csrf_field() ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="product_id" value="<?= (int) $l['product_id'] ?>">
                             <div class="row g-2 mb-2">
@@ -40,3 +41,4 @@
     <?php endforeach; ?>
 </div>
 <?= $this->endSection() ?>
+

@@ -18,7 +18,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">Pack Child HU into Parent HU</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/handling-units/pack') ?>">
+                <form method="post" action="<?= base_url('wims/handling-units/pack') ?>
+    <?= csrf_field() ?>">
                     <div class="mb-3">
                         <label class="form-label">Child HU</label>
                         <select name="child_hu_id" class="form-select" required>
@@ -45,7 +46,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">Unpack Child HU</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/handling-units/unpack') ?>">
+                <form method="post" action="<?= base_url('wims/handling-units/unpack') ?>
+    <?= csrf_field() ?>">
                     <div class="mb-3">
                         <label class="form-label">Packed Child HU</label>
                         <select name="child_hu_id" class="form-select" required>

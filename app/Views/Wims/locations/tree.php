@@ -36,7 +36,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">1. Add Zone</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/zone') ?>">
+                <form method="post" action="<?= base_url('wims/locations/zone') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="row g-2 mb-2">
@@ -53,7 +54,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">2. Add Aisle</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/aisle') ?>">
+                <form method="post" action="<?= base_url('wims/locations/aisle') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
@@ -75,7 +77,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">3. Add Rack Row</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/rack-row') ?>">
+                <form method="post" action="<?= base_url('wims/locations/rack-row') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="row g-2 mb-2">
@@ -105,7 +108,8 @@
 <div class="card mb-6">
     <div class="card-header"><h3 class="card-title fw-bold">4. Bulk Rack &amp; Position Generator (Atomic)</h3></div>
     <div class="card-body">
-        <form method="post" action="<?= base_url('wims/locations/generate-rack') ?>" class="row g-3">
+        <form method="post" action="<?= base_url('wims/locations/generate-rack') ?>
+    <?= csrf_field() ?>" class="row g-3">
             <?= csrf_field() ?>
             <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
             <div class="col-md-2">

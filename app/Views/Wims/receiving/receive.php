@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">1. Start GRN</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/receiving/grn/start') ?>">
+                <form method="post" action="<?= base_url('wims/receiving/grn/start') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="fs-8">Warehouse</label>
@@ -32,7 +33,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">2. Quantity, Batch/Expiry &amp; Quality Inspection</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/receiving/grn/inspect') ?>" class="row g-3">
+                <form method="post" action="<?= base_url('wims/receiving/grn/inspect') ?>
+    <?= csrf_field() ?>" class="row g-3">
                     <?= csrf_field() ?>
                     <div class="col-md-4">
                         <label class="fs-8">GRN</label>

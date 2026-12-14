@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Request Adjustment</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/inv/adjustments/request') ?>">
+                <form method="post" action="<?= base_url('wims/inv/adjustments/request') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="fs-8">Warehouse</label>
@@ -56,7 +57,8 @@
                                 <td><span class="badge badge-light-<?= $r['status'] === 'approved' ? 'success' : 'warning' ?>"><?= esc($r['status']) ?></span></td>
                                 <td>
                                     <?php if ($r['status'] === 'pending'): ?>
-                                        <form method="post" action="<?= base_url('wims/inv/adjustments/approve/' . (int) $r['id']) ?>">
+                                        <form method="post" action="<?= base_url('wims/inv/adjustments/approve/' . (int) $r['id']) ?>
+    <?= csrf_field() ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-xs btn-light-success">Approve</button>
                                         </form>

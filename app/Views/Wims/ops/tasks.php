@@ -5,7 +5,8 @@
 <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif; ?>
 <div class="row g-4">
     <div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Assign Task</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/ops/tasks/store') ?>">
+        <form method="post" action="<?= base_url('wims/ops/tasks/store') ?>
+    <?= csrf_field() ?>">
             <div class="mb-2"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Task Type</label><select name="task_type" class="form-select"><?php foreach ($taskTypes as $tt): ?><option value="<?= esc($tt) ?>"><?= esc($tt) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Assignee</label><select name="assigned_employee_id" class="form-select"><?php foreach ($employees as $e): ?><option value="<?= (int) $e['id'] ?>"><?= esc($e['full_name']) ?></option><?php endforeach; ?></select></div>

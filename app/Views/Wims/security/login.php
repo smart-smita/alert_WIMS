@@ -18,7 +18,8 @@
                         <div class="text-muted fs-7">Multi-Company Warehouse Inventory Management</div>
                     </div>
                     <?= view('Wims/_alerts') ?>
-                    <form method="post" action="<?= base_url('wims/login') ?>">
+                    <form method="post" action="<?= base_url('wims/login') ?>
+    <?= csrf_field() ?>">
                         <?= csrf_field() ?>
                         <div class="mb-4">
                             <label class="form-label fs-8 fw-semibold">Email or Username</label>

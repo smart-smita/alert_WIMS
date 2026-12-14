@@ -17,14 +17,16 @@
                     <div class="border rounded p-3 mb-3">
                         <div class="fw-bold mb-2"><?= esc($o['order_no'] . ' (' . $o['status'] . ')') ?></div>
                         <?php if ($o['status'] === 'packed'): ?>
-                            <form method="post" action="<?= base_url('wims/outbound/load/' . (int) $o['id']) ?>" class="row g-2">
+                            <form method="post" action="<?= base_url('wims/outbound/load/' . (int) $o['id']) ?>
+    <?= csrf_field() ?>" class="row g-2">
                                 <?= csrf_field() ?>
                                 <div class="col-5"><input type="text" name="vehicle_no" class="form-control form-control-sm" placeholder="Vehicle No" required></div>
                                 <div class="col-4"><input type="text" name="driver_name" class="form-control form-control-sm" placeholder="Driver"></div>
                                 <div class="col-3"><button type="submit" class="btn btn-sm btn-info w-100">Load</button></div>
                             </form>
                         <?php elseif ($o['status'] === 'loaded'): ?>
-                            <form method="post" action="<?= base_url('wims/outbound/gate-out/' . (int) $o['id']) ?>">
+                            <form method="post" action="<?= base_url('wims/outbound/gate-out/' . (int) $o['id']) ?>
+    <?= csrf_field() ?>">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">Confirm Gate-Out &amp; Dispatch</button>
                             </form>
@@ -56,3 +58,4 @@
     </div>
 </div>
 <?= $this->endSection() ?>
+

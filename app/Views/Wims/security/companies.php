@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Create Company</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/companies/store') ?>">
+                <form method="post" action="<?= base_url('wims/companies/store') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label required fs-8">Company Code</label>
@@ -52,7 +53,8 @@
                                 <td><span class="badge badge-light-<?= $c['status'] === 'active' ? 'success' : 'secondary' ?>"><?= esc($c['status']) ?></span></td>
                                 <td>
                                     <?php if ($c['status'] === 'active'): ?>
-                                        <form method="post" action="<?= base_url('wims/companies/deactivate/' . (int) $c['id']) ?>">
+                                        <form method="post" action="<?= base_url('wims/companies/deactivate/' . (int) $c['id']) ?>
+    <?= csrf_field() ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-xs btn-light-danger">Deactivate</button>
                                         </form>

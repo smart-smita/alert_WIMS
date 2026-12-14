@@ -18,7 +18,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">Scan Handling Unit</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/handling-units/scan') ?>">
+                <form method="post" action="<?= base_url('wims/handling-units/scan') ?>
+    <?= csrf_field() ?>">
                     <div class="mb-3">
                         <label class="form-label">Scan HU No / SSCC / Barcode</label>
                         <input type="text" name="scan_code" class="form-control form-control-lg" autofocus required placeholder="Scan or type HU / SSCC" />

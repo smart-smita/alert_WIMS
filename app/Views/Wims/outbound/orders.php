@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Create Dispatch Order</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/outbound/orders/store') ?>">
+                <form method="post" action="<?= base_url('wims/outbound/orders/store') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="fs-8">Warehouse</label>
@@ -49,7 +50,8 @@
                                 <td><span class="badge badge-light-primary"><?= esc($o['status']) ?></span></td>
                                 <td class="d-flex gap-2">
                                     <?php if ($o['status'] === 'draft'): ?>
-                                        <form method="post" action="<?= base_url('wims/outbound/allocate/' . (int) $o['id']) ?>">
+                                        <form method="post" action="<?= base_url('wims/outbound/allocate/' . (int) $o['id']) ?>
+    <?= csrf_field() ?>">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-xs btn-light-success">Allocate (FEFO)</button>
                                         </form>
@@ -65,3 +67,4 @@
     </div>
 </div>
 <?= $this->endSection() ?>
+

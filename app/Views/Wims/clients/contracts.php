@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Add Contract</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/client-contracts/store') ?>">
+                <form method="post" action="<?= base_url('wims/client-contracts/store') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="fs-8 required">Client</label>

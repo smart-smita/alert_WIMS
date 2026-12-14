@@ -13,7 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Add Client</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/clients/store') ?>">
+                <form method="post" action="<?= base_url('wims/clients/store') ?>
+    <?= csrf_field() ?>">
                     <?= csrf_field() ?>
                     <div class="mb-2"><label class="fs-8 required">Code</label><input type="text" name="code" class="form-control form-control-sm" required></div>
                     <div class="mb-2"><label class="fs-8 required">Name</label><input type="text" name="name" class="form-control form-control-sm" required></div>

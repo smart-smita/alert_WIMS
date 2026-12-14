@@ -11,7 +11,8 @@
 <div class="card">
     <div class="card-header"><h3 class="card-title fw-bold">Receive / Transfer / Issue (Idempotent &amp; Locked)</h3></div>
     <div class="card-body">
-        <form method="post" action="<?= base_url('wims/inv/transfer') ?>" class="row g-3">
+        <form method="post" action="<?= base_url('wims/inv/transfer') ?>
+    <?= csrf_field() ?>" class="row g-3">
             <?= csrf_field() ?>
             <input type="hidden" name="idempotency_key" value="<?= esc(bin2hex(random_bytes(8))) ?>">
             <div class="col-md-3">

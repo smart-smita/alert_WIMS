@@ -28,7 +28,8 @@
                     </div>
 
                     <?php if ($t['status'] === 'pending'): ?>
-                        <form method="post" action="<?= base_url('wims/receiving/putaway/confirm/' . (int) $t['id']) ?>">
+                        <form method="post" action="<?= base_url('wims/receiving/putaway/confirm/' . (int) $t['id']) ?>
+    <?= csrf_field() ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="idempotency_key" value="<?= esc('put-' . $t['id'] . '-' . bin2hex(random_bytes(4))) ?>">
                             <div class="mb-2">

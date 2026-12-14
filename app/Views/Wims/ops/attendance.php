@@ -5,14 +5,16 @@
 <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif; ?>
 <div class="row g-4 mb-4">
     <div class="col-md-6"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Check-In</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/ops/attendance/checkin') ?>" class="row g-2">
+        <form method="post" action="<?= base_url('wims/ops/attendance/checkin') ?>
+    <?= csrf_field() ?>" class="row g-2">
             <div class="col-12"><select name="employee_id" class="form-select"><?php foreach ($employees as $e): ?><option value="<?= (int) $e['id'] ?>"><?= esc($e['employee_code'] . ' - ' . $e['full_name']) ?></option><?php endforeach; ?></select></div>
             <div class="col-12"><input type="text" name="check_in_at" class="form-control" value="<?= gmdate('Y-m-d H:i:s') ?>" /></div>
             <div class="col-12"><button type="submit" class="btn btn-success w-100">Check In</button></div>
         </form>
     </div></div></div>
     <div class="col-md-6"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Check-Out</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/ops/attendance/checkout') ?>" class="row g-2">
+        <form method="post" action="<?= base_url('wims/ops/attendance/checkout') ?>
+    <?= csrf_field() ?>" class="row g-2">
             <div class="col-12"><select name="employee_id" class="form-select"><?php foreach ($employees as $e): ?><option value="<?= (int) $e['id'] ?>"><?= esc($e['employee_code'] . ' - ' . $e['full_name']) ?></option><?php endforeach; ?></select></div>
             <div class="col-6"><input type="text" name="check_out_at" class="form-control" value="<?= gmdate('Y-m-d H:i:s') ?>" /></div>
             <div class="col-6"><input type="number" name="break_minutes" class="form-control" value="30" placeholder="Break mins" /></div>
