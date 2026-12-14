@@ -13,9 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Add Product Batch</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/expiry/batch') ?>
-    <?= csrf_field() ?>" class="row g-2">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/expiry/batch') ?>" class="row g-2">
+    <?= csrf_field() ?>
                     <div class="col-md-4">
                         <select name="product_id" class="form-select form-select-sm" required>
                             <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"><?= esc($p['sku']) ?></option><?php endforeach; ?>
@@ -33,9 +32,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Configure Expiry Thresholds (Days)</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/expiry/threshold') ?>
-    <?= csrf_field() ?>" class="row g-2">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/expiry/threshold') ?>" class="row g-2">
+    <?= csrf_field() ?>
                     <div class="col-md-3">
                         <select name="scope_type" class="form-select form-select-sm">
                             <option value="company">Company Default</option>

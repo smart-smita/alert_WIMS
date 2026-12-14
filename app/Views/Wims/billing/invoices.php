@@ -5,8 +5,8 @@
 <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif; ?>
 <div class="row g-4">
     <div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Generate Draft Invoice</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/billing/invoices/generate') ?>
-    <?= csrf_field() ?>">
+        <form method="post" action="<?= base_url('wims/billing/invoices/generate') ?>">
+    <?= csrf_field() ?>
             <div class="mb-2"><label class="form-label">Client</label><select name="client_id" class="form-select"><?php foreach ($clients as $c): ?><option value="<?= (int) $c['id'] ?>"><?= esc($c['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Period Start</label><input type="date" name="period_start" class="form-control" value="<?= gmdate('Y-m-01') ?>" /></div>
@@ -25,8 +25,8 @@
                 <td><span class="badge bg-info text-dark"><?= esc($i['status']) ?></span></td>
                 <td>
                     <?php if ((float) $i['balance_due'] > 0): ?>
-                    <form method="post" action="<?= base_url('wims/billing/invoices/' . (int) $i['id'] . '/pay') ?>
-    <?= csrf_field() ?>" class="d-flex gap-1">
+                    <form method="post" action="<?= base_url('wims/billing/invoices/' . (int) $i['id'] . '/pay') ?>" class="d-flex gap-1">
+    <?= csrf_field() ?>
                         <input type="number" step="0.01" name="amount" class="form-control form-control-sm" value="<?= esc($i['balance_due']) ?>" style="width:90px" />
                         <button type="submit" class="btn btn-sm btn-success">Pay</button>
                     </form>

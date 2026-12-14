@@ -18,8 +18,8 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header"><h5 class="card-title mb-0">Assign Maintenance</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/safety/maintenance/store') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/safety/maintenance/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label">Warehouse</label>
                         <select name="warehouse_id" class="form-select" required>
@@ -56,13 +56,13 @@
                             <td><span class="badge <?= ($o['rack_status'] ?? '') === 'blocked' ? 'bg-danger' : 'bg-success' ?>"><?= esc($o['rack_status'] ?? 'valid') ?></span></td>
                             <td>
                                 <?php if ($o['status'] !== 'completed'): ?>
-                                    <form method="post" action="<?= base_url('wims/safety/maintenance/' . (int) $o['id'] . '/complete') ?>
-    <?= csrf_field() ?>" class="d-inline">
+                                    <form method="post" action="<?= base_url('wims/safety/maintenance/' . (int) $o['id'] . '/complete') ?>" class="d-inline">
+    <?= csrf_field() ?>
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Complete Repair</button>
                                     </form>
                                 <?php elseif (($o['rack_status'] ?? '') === 'blocked'): ?>
-                                    <form method="post" action="<?= base_url('wims/safety/rack/' . (int) $o['rack_id'] . '/clear') ?>
-    <?= csrf_field() ?>" class="d-flex gap-1">
+                                    <form method="post" action="<?= base_url('wims/safety/rack/' . (int) $o['rack_id'] . '/clear') ?>" class="d-flex gap-1">
+    <?= csrf_field() ?>
                                         <input type="text" name="reason" class="form-control form-control-sm" placeholder="Clearance reason" required />
                                         <button type="submit" class="btn btn-sm btn-success">Verify &amp; Clear</button>
                                     </form>

@@ -26,8 +26,8 @@
             </select>
         </form>
         <?php if (empty($warehouses)): ?>
-            <form method="post" action="<?= base_url('wims/seed-demo') ?>
-    <?= csrf_field() ?>">
+            <form method="post" action="<?= base_url('wims/seed-demo') ?>">
+    <?= csrf_field() ?>
                 <button type="submit" class="btn btn-sm btn-primary">
                     <i class="fas fa-magic me-1"></i> Load Demo Warehouse
                 </button>

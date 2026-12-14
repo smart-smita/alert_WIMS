@@ -36,9 +36,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">1. Add Zone</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/zone') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/locations/zone') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="row g-2 mb-2">
                         <div class="col-4"><input type="text" name="zone_code" class="form-control form-control-sm" placeholder="Z01" required></div>
@@ -54,9 +53,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">2. Add Aisle</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/aisle') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/locations/aisle') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <select name="zone_id" class="form-select form-select-sm" required>
@@ -77,9 +75,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">3. Add Rack Row</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/locations/rack-row') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/locations/rack-row') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="row g-2 mb-2">
                         <div class="col-6">
@@ -108,9 +105,8 @@
 <div class="card mb-6">
     <div class="card-header"><h3 class="card-title fw-bold">4. Bulk Rack &amp; Position Generator (Atomic)</h3></div>
     <div class="card-body">
-        <form method="post" action="<?= base_url('wims/locations/generate-rack') ?>
-    <?= csrf_field() ?>" class="row g-3">
-            <?= csrf_field() ?>
+        <form method="post" action="<?= base_url('wims/locations/generate-rack') ?>" class="row g-3">
+    <?= csrf_field() ?>
             <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
             <div class="col-md-2">
                 <label class="fs-9">Zone</label>

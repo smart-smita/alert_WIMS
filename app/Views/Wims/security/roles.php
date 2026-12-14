@@ -30,9 +30,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Permission Matrix</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/roles/permissions/' . (int) $selectedRoleId) ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/roles/permissions/' . (int) $selectedRoleId) ?>">
+    <?= csrf_field() ?>
                     <div class="row g-3 mb-4">
                         <?php foreach ($permissions as $p): ?>
                             <div class="col-md-6">

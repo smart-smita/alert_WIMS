@@ -31,8 +31,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold">1. Add Warehouse</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/structure/warehouse') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/structure/warehouse') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label required fs-8">Warehouse Code</label>
                         <input type="text" name="warehouse_code" class="form-control form-control-sm" placeholder="e.g. WH02" required>
@@ -59,8 +59,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold">2. Add Zone</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/structure/zone') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/structure/zone') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-3">
                         <label class="form-label required fs-8">Zone Code</label>
@@ -95,8 +95,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold">3. Bulk Rack Generator</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/structure/rack') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/structure/rack') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <label class="form-label required fs-8">Zone</label>

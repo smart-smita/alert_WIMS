@@ -14,8 +14,8 @@
         <div class="card card-flush">
             <div class="card-header"><h3 class="card-title fw-bold">Add Product / SKU</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/products/store') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/products/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label required fs-8">SKU</label>
                         <input type="text" name="sku" class="form-control form-control-sm" placeholder="SKU-1004" required>

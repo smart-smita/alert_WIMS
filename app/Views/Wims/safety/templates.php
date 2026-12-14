@@ -18,8 +18,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">New Inspection Template</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/safety/templates/store') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/safety/templates/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3"><label class="form-label">Code</label><input type="text" name="code" class="form-control" required placeholder="INSP-MONTHLY" /></div>
                     <div class="mb-3"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required placeholder="Monthly Structural Check" /></div>
                     <div class="mb-3"><label class="form-label">Frequency (days)</label><input type="number" name="frequency_days" class="form-control" value="30" min="1" /></div>

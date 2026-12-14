@@ -18,8 +18,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">Schedule Inspection</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/safety/schedule/store') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/safety/schedule/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label">Warehouse</label>
                         <select name="warehouse_id" class="form-select" required>

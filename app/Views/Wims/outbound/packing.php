@@ -14,9 +14,8 @@
             <div class="card-header"><h3 class="card-title fw-bold">Pack Allocated Orders</h3></div>
             <div class="card-body">
                 <?php foreach ($orders as $o): if ($o['status'] === 'allocated' || $o['status'] === 'picking'): ?>
-                    <form method="post" action="<?= base_url('wims/outbound/pack/' . (int) $o['id']) ?>
-    <?= csrf_field() ?>" class="border rounded p-3 mb-3">
-                        <?= csrf_field() ?>
+                    <form method="post" action="<?= base_url('wims/outbound/pack/' . (int) $o['id']) ?>" class="border rounded p-3 mb-3">
+    <?= csrf_field() ?>
                         <div class="fw-bold mb-2"><?= esc($o['order_no'] . ' — ' . $o['customer_name']) ?></div>
                         <div class="row g-2 mb-2">
                             <div class="col-6"><input type="text" name="package_no" class="form-control form-control-sm" placeholder="PKG No (Auto)"></div>
@@ -50,4 +49,3 @@
     </div>
 </div>
 <?= $this->endSection() ?>
-

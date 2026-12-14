@@ -4,8 +4,8 @@
 <?php if (session()->getFlashdata('success')): ?><div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div><?php endif; ?>
 <div class="row g-4">
     <div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Create Shift</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/ops/shifts/store') ?>
-    <?= csrf_field() ?>">
+        <form method="post" action="<?= base_url('wims/ops/shifts/store') ?>">
+    <?= csrf_field() ?>
             <div class="mb-2"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Code</label><input type="text" name="code" class="form-control" required /></div>
             <div class="mb-2"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required /></div>

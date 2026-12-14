@@ -13,9 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Add Category</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/warehouse-categories/store') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/warehouse-categories/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label required fs-8">Code</label>
                         <input type="text" name="code" class="form-control form-control-sm" required>
@@ -54,9 +53,8 @@
                                 <td><?= esc($c['name']) ?></td>
                                 <td class="text-muted"><?= esc($c['description'] ?? '') ?></td>
                                 <td>
-                                    <form method="post" action="<?= base_url('wims/warehouse-categories/update/' . (int) $c['id']) ?>
-    <?= csrf_field() ?>" class="d-flex gap-2">
-                                        <?= csrf_field() ?>
+                                    <form method="post" action="<?= base_url('wims/warehouse-categories/update/' . (int) $c['id']) ?>" class="d-flex gap-2">
+    <?= csrf_field() ?>
                                         <input type="text" name="name" value="<?= esc($c['name']) ?>" class="form-control form-control-sm">
                                         <button type="submit" class="btn btn-xs btn-light-primary">Save</button>
                                     </form>

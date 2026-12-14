@@ -11,9 +11,8 @@
 <div class="card">
     <div class="card-header"><h3 class="card-title fw-bold"><?= $warehouse ? 'Edit Warehouse' : 'Create Warehouse' ?></h3></div>
     <div class="card-body">
-        <form method="post" action="<?= $warehouse ? base_url('wims/warehouses/update/' . (int) $warehouse['id']) : base_url('wims/warehouses/store') ?>
-    <?= csrf_field() ?>">
-            <?= csrf_field() ?>
+        <form method="post" action="<?= $warehouse ? base_url('wims/warehouses/update/' . (int) $warehouse['id']) : base_url('wims/warehouses/store') ?>">
+    <?= csrf_field() ?>
             <div class="row g-4">
                 <div class="col-md-4">
                     <label class="form-label required fs-8">Warehouse Code</label>

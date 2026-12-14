@@ -18,8 +18,8 @@
         <div class="card shadow-sm">
             <div class="card-header"><h5 class="card-title mb-0">Generate Barcode / QR Label</h5></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/handling-units/labels/print') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/handling-units/labels/print') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label">Handling Unit</label>
                         <select name="handling_unit_id" class="form-select" required>

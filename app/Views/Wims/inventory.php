@@ -32,8 +32,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold text-success">Inbound Receive</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/inventory/receive') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/inventory/receive') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <select name="product_id" class="form-select form-select-sm" required>
@@ -66,8 +66,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold text-primary">Internal Transfer</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/inventory/transfer') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/inventory/transfer') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <select name="product_id" class="form-select form-select-sm" required>
@@ -102,8 +102,8 @@
         <div class="card card-flush h-100">
             <div class="card-header"><h3 class="card-title fw-bold text-danger">Outbound Dispatch</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/inventory/dispatch') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/inventory/dispatch') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <select name="product_id" class="form-select form-select-sm" required>

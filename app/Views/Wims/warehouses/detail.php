@@ -23,9 +23,8 @@
     </div>
     <div class="d-flex gap-2">
         <a href="<?= base_url('wims/warehouses/edit/' . (int) $warehouse['id']) ?>" class="btn btn-sm btn-light">Edit Info</a>
-        <form method="post" action="<?= base_url('wims/warehouses/deactivate/' . (int) $warehouse['id']) ?>
-    <?= csrf_field() ?>" onsubmit="return confirm('Deactivate warehouse?')">
-            <?= csrf_field() ?>
+        <form method="post" action="<?= base_url('wims/warehouses/deactivate/' . (int) $warehouse['id']) ?>" onsubmit="return confirm('Deactivate warehouse?')">
+    <?= csrf_field() ?>
             <button type="submit" class="btn btn-sm btn-light-danger">Deactivate</button>
         </form>
     </div>
@@ -45,9 +44,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">Measurements</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/warehouses/measurements/' . (int) $warehouse['id']) ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/warehouses/measurements/' . (int) $warehouse['id']) ?>">
+    <?= csrf_field() ?>
                     <div class="row g-2 mb-3">
                         <div class="col-3"><label class="fs-9">Length</label><input type="number" step="0.01" name="length_val" class="form-control form-control-sm" value="<?= esc((string) ($measurements['length_val'] ?? '')) ?>" required></div>
                         <div class="col-3"><label class="fs-9">Width</label><input type="number" step="0.01" name="width_val" class="form-control form-control-sm" value="<?= esc((string) ($measurements['width_val'] ?? '')) ?>" required></div>
@@ -75,9 +73,8 @@
         <div class="card h-100">
             <div class="card-header"><h3 class="card-title fw-bold">Approved Engineering Load Limits</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/warehouses/load-limits/' . (int) $warehouse['id']) ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/warehouses/load-limits/' . (int) $warehouse['id']) ?>">
+    <?= csrf_field() ?>
                     <div class="row g-2 mb-2">
                         <div class="col-4"><label class="fs-9">Floor (kg/sq m)</label><input type="number" step="0.01" name="floor_limit_kg_sqm" class="form-control form-control-sm" value="<?= esc((string) ($loadLimits['floor_limit_kg_sqm'] ?? '')) ?>"></div>
                         <div class="col-4"><label class="fs-9">Rack (kg)</label><input type="number" step="0.01" name="rack_limit_kg" class="form-control form-control-sm" value="<?= esc((string) ($loadLimits['rack_limit_kg'] ?? '')) ?>"></div>
@@ -103,9 +100,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Engineering &amp; Compliance Documents</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/warehouses/documents/' . (int) $warehouse['id']) ?>
-    <?= csrf_field() ?>" enctype="multipart/form-data" class="row g-2 mb-4">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/warehouses/documents/' . (int) $warehouse['id']) ?>" enctype="multipart/form-data" class="row g-2 mb-4">
+    <?= csrf_field() ?>
                     <div class="col-md-3"><input type="text" name="title" class="form-control form-control-sm" placeholder="Document Title" required></div>
                     <div class="col-md-3"><input type="text" name="doc_type" class="form-control form-control-sm" value="engineering" placeholder="Type"></div>
                     <div class="col-md-4"><input type="file" name="document" class="form-control form-control-sm" required></div>

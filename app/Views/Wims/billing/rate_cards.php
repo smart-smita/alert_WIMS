@@ -6,8 +6,8 @@
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="card shadow-sm mb-4"><div class="card-header"><h5 class="mb-0">New Rate Card</h5></div><div class="card-body">
-            <form method="post" action="<?= base_url('wims/billing/rate-cards/store') ?>
-    <?= csrf_field() ?>" class="row g-2">
+            <form method="post" action="<?= base_url('wims/billing/rate-cards/store') ?>" class="row g-2">
+    <?= csrf_field() ?>
                 <div class="col-md-6"><label class="form-label">Code</label><input type="text" name="code" class="form-control" required /></div>
                 <div class="col-md-6"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required /></div>
                 <div class="col-md-6"><label class="form-label">Client (optional)</label><select name="client_id" class="form-select"><option value="">-- Company Default --</option><?php foreach ($clients as $c): ?><option value="<?= (int) $c['id'] ?>"><?= esc($c['name']) ?></option><?php endforeach; ?></select></div>
@@ -21,8 +21,8 @@
     </div>
     <div class="col-lg-6">
         <div class="card shadow-sm mb-4"><div class="card-header"><h5 class="mb-0">Company Tax Rules (Configurable)</h5></div><div class="card-body">
-            <form method="post" action="<?= base_url('wims/billing/taxes/store') ?>
-    <?= csrf_field() ?>" class="row g-2 mb-3">
+            <form method="post" action="<?= base_url('wims/billing/taxes/store') ?>" class="row g-2 mb-3">
+    <?= csrf_field() ?>
                 <div class="col-3"><input type="text" name="code" class="form-control" placeholder="GST" required /></div>
                 <div class="col-5"><input type="text" name="name" class="form-control" placeholder="Goods & Services Tax" required /></div>
                 <div class="col-2"><input type="number" step="0.01" name="rate_percent" class="form-control" placeholder="18" required /></div>

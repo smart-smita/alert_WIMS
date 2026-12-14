@@ -13,9 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Allocate Space</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/space-allocations/store') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/space-allocations/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="fs-8 required">Client</label>
                         <select name="client_id" class="form-select form-select-sm" required>

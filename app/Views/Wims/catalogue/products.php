@@ -13,9 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Add Product</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/catalogue/store') ?>
-    <?= csrf_field() ?>" enctype="multipart/form-data">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/catalogue/store') ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?>
                     <div class="mb-2"><label class="fs-8 required">SKU</label><input type="text" name="sku" class="form-control form-control-sm" required></div>
                     <div class="mb-2"><label class="fs-8 required">Product Name</label><input type="text" name="product_name" class="form-control form-control-sm" required></div>
                     <div class="row g-2 mb-2">
@@ -52,9 +51,8 @@
                                     <?php if (!empty($p['is_perishable'])): ?><span class="badge badge-light-info">Perishable</span><?php endif; ?>
                                 </td>
                                 <td>
-                                    <form method="post" action="<?= base_url('wims/catalogue/rules/' . (int) $p['id']) ?>
-    <?= csrf_field() ?>" class="d-flex gap-2 align-items-center">
-                                        <?= csrf_field() ?>
+                                    <form method="post" action="<?= base_url('wims/catalogue/rules/' . (int) $p['id']) ?>" class="d-flex gap-2 align-items-center">
+    <?= csrf_field() ?>
                                         <label class="fs-9"><input type="checkbox" name="is_fragile" value="1" <?= !empty($p['is_fragile']) ? 'checked' : '' ?>> Fragile</label>
                                         <label class="fs-9"><input type="checkbox" name="is_hazardous" value="1" <?= !empty($p['is_hazardous']) ? 'checked' : '' ?>> Haz</label>
                                         <label class="fs-9"><input type="checkbox" name="is_perishable" value="1" <?= !empty($p['is_perishable']) ? 'checked' : '' ?>> Perish</label>

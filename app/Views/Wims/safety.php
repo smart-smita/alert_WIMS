@@ -14,8 +14,8 @@
         <div class="card card-flush">
             <div class="card-header"><h3 class="card-title fw-bold">Report Rack Inspection / Damage</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/safety/store') ?>
-    <?= csrf_field() ?>">
+                <form method="post" action="<?= base_url('wims/safety/store') ?>">
+    <?= csrf_field() ?>
                     <input type="hidden" name="warehouse_id" value="<?= $selectedWhId ?>">
                     <div class="mb-2">
                         <label class="form-label required fs-8">Rack</label>
@@ -100,8 +100,8 @@
                                 </td>
                                 <td>
                                     <?php if ($i['inspection_status'] !== 'Cleared'): ?>
-                                        <form method="post" action="<?= base_url('wims/safety/clear/' . $i['id']) ?>
-    <?= csrf_field() ?>" onsubmit="return confirm('Verify repair and clear safety block?')">
+                                        <form method="post" action="<?= base_url('wims/safety/clear/' . $i['id']) ?>" onsubmit="return confirm('Verify repair and clear safety block?')">
+    <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-xs btn-light-success">Verify &amp; Clear</button>
                                         </form>
                                     <?php else: ?>

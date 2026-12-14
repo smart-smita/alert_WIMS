@@ -5,8 +5,8 @@
 <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div><?php endif; ?>
 <div class="row g-4">
     <div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Register Equipment</h5></div><div class="card-body">
-        <form method="post" action="<?= base_url('wims/ops/equipment/store') ?>
-    <?= csrf_field() ?>">
+        <form method="post" action="<?= base_url('wims/ops/equipment/store') ?>">
+    <?= csrf_field() ?>
             <div class="mb-3"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-3"><label class="form-label">Type</label><select name="equipment_type_id" class="form-select"><?php foreach ($types as $t): ?><option value="<?= (int) $t['id'] ?>"><?= esc($t['name']) ?></option><?php endforeach; ?></select></div>
             <div class="mb-3"><label class="form-label">Asset Code</label><input type="text" name="asset_code" class="form-control" required /></div>

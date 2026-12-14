@@ -13,9 +13,8 @@
         <div class="card">
             <div class="card-header"><h3 class="card-title fw-bold">Create User</h3></div>
             <div class="card-body">
-                <form method="post" action="<?= base_url('wims/users/store') ?>
-    <?= csrf_field() ?>">
-                    <?= csrf_field() ?>
+                <form method="post" action="<?= base_url('wims/users/store') ?>">
+    <?= csrf_field() ?>
                     <div class="mb-2">
                         <label class="form-label required fs-8">Username</label>
                         <input type="text" name="username" class="form-control form-control-sm" required>
@@ -69,9 +68,8 @@
                                 <td><span class="badge badge-light-<?= $u['status'] === 'active' ? 'success' : 'secondary' ?>"><?= esc($u['status']) ?></span></td>
                                 <td>
                                     <?php if ($u['status'] === 'active'): ?>
-                                        <form method="post" action="<?= base_url('wims/users/deactivate/' . (int) $u['id']) ?>
-    <?= csrf_field() ?>">
-                                            <?= csrf_field() ?>
+                                        <form method="post" action="<?= base_url('wims/users/deactivate/' . (int) $u['id']) ?>">
+    <?= csrf_field() ?>
                                             <button type="submit" class="btn btn-xs btn-light-danger">Deactivate</button>
                                         </form>
                                     <?php endif; ?>
