@@ -124,9 +124,8 @@ final class PeopleService
         $warehouseId = (int) ($data['warehouse_id'] ?? 0);
         $code        = trim((string) ($data['employee_code'] ?? ''));
         $name        = trim((string) ($data['full_name'] ?? ''));
-        $collar      = in_array($data['collar_type'] ?? 'blue_collar', ['white_collar', 'blue_collar'], true)
-            ? (string) $data['collar_type']
-            : 'blue_collar';
+        $rawCollar   = (string) ($data['collar_type'] ?? 'blue_collar');
+        $collar      = in_array($rawCollar, ['white_collar', 'blue_collar'], true) ? $rawCollar : 'blue_collar';
 
         if ($warehouseId <= 0 || $code === '' || $name === '') {
             throw new DomainException('warehouse_id, employee_code, and full_name are required.');
@@ -323,7 +322,7 @@ final class PeopleService
 
     private function resolveUserWarehouseScope(TenantContext $ctx): ?int
     {
-        if (in_array($ctx->roleCode, ['super_admin', 'company_admin', 'hr_manager'], true)) {
+        if ($ctx->isSuperAdmin) {
             return null;
         }
         if (!$this->db->tableExists('wims_user_scopes')) {

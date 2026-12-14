@@ -36,7 +36,7 @@ final class DashboardKpiService
         $occupancyPct = $totalPositions > 0 ? round(($usedPositions / $totalPositions) * 100, 2) : 0.0;
 
         $allocRow = $this->db->table('wims_space_allocations')
-            ->selectSum('allocated_area_sq_m', 'allocated_area')
+            ->selectSum('area_sqm', 'allocated_area')
             ->where('company_id', $companyId)
             ->where('status', 'active')
             ->get()

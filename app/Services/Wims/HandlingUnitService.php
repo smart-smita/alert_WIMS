@@ -126,7 +126,8 @@ final class HandlingUnitService
         } elseif (!empty($data['generate_sscc'])) {
             $prefix = $this->sscc->resolveCompanyPrefix($this->db, $ctx->companyId);
             if ($prefix !== null) {
-                $serial    = (int) ($this->db->table('wims_handling_units')->where('company_id', $ctx->companyId)->countAllResults() + 1);
+                $maxRow    = $this->db->table('wims_handling_units')->selectMax('id')->get()->getRowArray();
+                $serial    = (int) ($maxRow['id'] ?? 0) + 1;
                 $ssccValue = $this->sscc->generateSscc($prefix, $serial);
             }
         }

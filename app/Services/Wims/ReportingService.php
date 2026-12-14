@@ -12,7 +12,7 @@ final class ReportingService
     public const REPORTS = [
         'stock_summary'         => ['title' => 'Stock Summary', 'table' => 'wims_inventory_balances', 'date_col' => 'updated_at'],
         'stock_ledger'          => ['title' => 'Stock Ledger', 'table' => 'wims_stock_transactions', 'date_col' => 'created_at'],
-        'aging'                 => ['title' => 'Stock Aging', 'table' => 'wims_product_batches', 'date_col' => 'received_date'],
+        'aging'                 => ['title' => 'Stock Aging', 'table' => 'wims_product_batches', 'date_col' => 'created_at'],
         'expiry'                => ['title' => 'Expiry Report', 'table' => 'wims_product_batches', 'date_col' => 'expiry_date'],
         'client_utilisation'    => ['title' => 'Client Utilisation', 'table' => 'wims_utilization_snapshots', 'date_col' => 'snapshot_date'],
         'rack_occupancy'        => ['title' => 'Rack Occupancy', 'table' => 'wims_racks', 'date_col' => 'created_at'],

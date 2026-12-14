@@ -7,6 +7,9 @@ class AddAuditTypeToAlertUsers extends Migration
 {
     public function up()
     {
+        if (!$this->db->tableExists('alert_users') || $this->db->fieldExists('audit_type', 'alert_users')) {
+            return;
+        }
         $fields = [
             'audit_type' => [
                 'type'       => 'VARCHAR',
@@ -21,7 +24,9 @@ class AddAuditTypeToAlertUsers extends Migration
 
     public function down()
     {
-        $this->forge->dropColumn('alert_users', 'audit_type');
+        if ($this->db->tableExists('alert_users') && $this->db->fieldExists('audit_type', 'alert_users')) {
+            $this->forge->dropColumn('alert_users', 'audit_type');
+        }
     }
 }
 ?>

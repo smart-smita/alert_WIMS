@@ -115,7 +115,7 @@ final class BillingService
                 continue;
             }
 
-            $areaSqM  = (float) ($a['allocated_area_sq_m'] ?? 0);
+            $areaSqM  = (float) ($a['area_sqm'] ?? 0);
             $areaSqFt = $areaSqM * 10.7639;
 
             $this->db->table('wims_utilization_snapshots')->insert([
@@ -125,9 +125,9 @@ final class BillingService
                 'snapshot_date'  => $snapshotDate,
                 'area_sq_ft'     => number_format($areaSqFt, 4, '.', ''),
                 'area_sq_m'      => number_format($areaSqM, 4, '.', ''),
-                'pallets_used'   => number_format((float) ($a['allocated_pallets'] ?? 0), 4, '.', ''),
-                'positions_used' => (int) ($a['allocated_positions'] ?? 0),
-                'volume_cbm'     => number_format((float) ($a['allocated_volume_cbm'] ?? 0), 4, '.', ''),
+                'pallets_used'   => number_format((float) ($a['pallets_cap'] ?? 0), 4, '.', ''),
+                'positions_used' => 0,
+                'volume_cbm'     => number_format((float) ($a['volume_cbm'] ?? 0), 4, '.', ''),
                 'created_at'     => $now,
             ]);
             $count++;

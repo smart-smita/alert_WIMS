@@ -43,6 +43,9 @@ class CreateHseTemplateQuestions extends Migration
         $db->query($createTableSql);
 
         // 2. Add columns to alert_audit_questions if not already present
+        if (!$db->tableExists('alert_audit_questions')) {
+            return;
+        }
         $existingCols = [];
         $colQuery = $db->query("SHOW COLUMNS FROM `alert_audit_questions`");
         foreach ($colQuery->getResultArray() as $col) {

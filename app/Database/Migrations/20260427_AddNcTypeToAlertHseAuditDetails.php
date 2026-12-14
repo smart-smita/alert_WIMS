@@ -8,6 +8,9 @@ class AddNcTypeToAlertHseAuditDetails extends Migration
 {
     public function up()
     {
+        if (!$this->db->tableExists('alert_hse_audit_details')) {
+            return;
+        }
         $check = $this->db->query("SHOW COLUMNS FROM alert_hse_audit_details LIKE 'nc_type'");
         $exists = $check ? count($check->getResultArray()) > 0 : false;
 

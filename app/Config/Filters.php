@@ -42,7 +42,7 @@ class Filters extends BaseConfig
     public $globals = [
         'before' => [
             'honeypot',
-            // 'csrf',
+            'csrf' => ['except' => ['api/v1/*', 'wims/safety/execute']],
         ],
         'after' => [
             'toolbar',
