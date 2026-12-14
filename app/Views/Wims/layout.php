@@ -342,6 +342,34 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-shield-alt"></i>
                 <span>Rack Safety</span>
             </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyTemplates' ? 'active' : '' ?>" href="<?= base_url('wims/safety/templates') ?>">
+                <i class="fas fa-tasks"></i>
+                <span>Inspection Templates</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetySchedule' ? 'active' : '' ?>" href="<?= base_url('wims/safety/schedule') ?>">
+                <i class="fas fa-calendar-check"></i>
+                <span>Inspection Schedule</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyExecute' ? 'active' : '' ?>" href="<?= base_url('wims/safety/execute') ?>">
+                <i class="fas fa-mobile-alt"></i>
+                <span>Execute Inspection</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyDamage' ? 'active' : '' ?>" href="<?= base_url('wims/safety/damage') ?>">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Damage Reports</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyActions' ? 'active' : '' ?>" href="<?= base_url('wims/safety/actions') ?>">
+                <i class="fas fa-wrench"></i>
+                <span>Corrective Actions</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyMaintenance' ? 'active' : '' ?>" href="<?= base_url('wims/safety/maintenance') ?>">
+                <i class="fas fa-tools"></i>
+                <span>Maintenance &amp; Clear</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsSafetyHistory' ? 'active' : '' ?>" href="<?= base_url('wims/safety/history') ?>">
+                <i class="fas fa-history"></i>
+                <span>Rack Status History</span>
+            </a>
 
             <div class="wims-nav-label mt-3">Security &amp; Tenancy</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsCompanies' ? 'active' : '' ?>" href="<?= base_url('wims/companies') ?>">

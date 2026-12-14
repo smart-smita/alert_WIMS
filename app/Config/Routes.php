@@ -348,6 +348,20 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('handling-units/unpack', 'HandlingUnits::unpack', ['filter' => 'wims_permit:hu.unit.pack']);
     $routes->get('handling-units/labels', 'HandlingUnits::labels', ['filter' => 'wims_permit:hu.label.print']);
     $routes->post('handling-units/labels/print', 'HandlingUnits::printLabel', ['filter' => 'wims_permit:hu.label.print']);
+
+    $routes->get('safety/templates', 'RackSafety::templates', ['filter' => 'wims_permit:racks.safety.view']);
+    $routes->post('safety/templates/store', 'RackSafety::storeTemplate', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->get('safety/schedule', 'RackSafety::schedule', ['filter' => 'wims_permit:racks.safety.view']);
+    $routes->post('safety/schedule/store', 'RackSafety::storeSchedule', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->get('safety/execute', 'RackSafety::execute', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->get('safety/damage', 'RackSafety::damage', ['filter' => 'wims_permit:racks.safety.view']);
+    $routes->post('safety/damage/store', 'RackSafety::storeDamage', ['filter' => 'wims_permit:racks.safety.report_damage']);
+    $routes->get('safety/actions', 'RackSafety::actions', ['filter' => 'wims_permit:racks.safety.view']);
+    $routes->get('safety/maintenance', 'RackSafety::maintenance', ['filter' => 'wims_permit:racks.safety.view']);
+    $routes->post('safety/maintenance/store', 'RackSafety::storeMaintenance', ['filter' => 'wims_permit:racks.safety.maintenance']);
+    $routes->post('safety/maintenance/(:num)/complete', 'RackSafety::completeMaintenance/$1', ['filter' => 'wims_permit:racks.safety.maintenance']);
+    $routes->post('safety/rack/(:num)/clear', 'RackSafety::clearBlock/$1', ['filter' => 'wims_permit:racks.safety.clear']);
+    $routes->get('safety/history', 'RackSafety::history', ['filter' => 'wims_permit:racks.safety.view']);
 });
 
 // WIMS REST API v1
@@ -454,6 +468,15 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('handling-units/(:num)/unpack', 'HandlingUnitsController::unpack/$1', ['filter' => 'wims_permit:hu.unit.pack']);
     $routes->get('handling-units/(:num)/timeline', 'HandlingUnitsController::timeline/$1', ['filter' => 'wims_permit:hu.unit.view']);
     $routes->post('handling-units/(:num)/labels/print', 'HandlingUnitsController::printLabel/$1', ['filter' => 'wims_permit:hu.label.print']);
+
+    $routes->post('safety/templates', 'RackSafetyController::createTemplate', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->post('safety/schedule', 'RackSafetyController::schedule', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->post('safety/inspections/submit', 'RackSafetyController::submitInspection', ['filter' => 'wims_permit:racks.safety.inspect']);
+    $routes->get('safety/qr/(:segment)', 'RackSafetyController::scanQr/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.safety.view']]);
+    $routes->post('safety/damage-reports', 'RackSafetyController::reportDamage', ['filter' => 'wims_permit:racks.safety.report_damage']);
+    $routes->post('safety/maintenance', 'RackSafetyController::assignMaintenance', ['filter' => 'wims_permit:racks.safety.maintenance']);
+    $routes->post('safety/maintenance/(:num)/complete', 'RackSafetyController::completeMaintenance/$1', ['filter' => 'wims_permit:racks.safety.maintenance']);
+    $routes->post('safety/racks/(:num)/clear', 'RackSafetyController::clearBlock/$1', ['filter' => 'wims_permit:racks.safety.clear']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

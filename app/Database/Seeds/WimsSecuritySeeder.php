@@ -36,6 +36,10 @@ class WimsSecuritySeeder extends Seeder
             ['racks.rack.view', 'racks', 'rack', 'view', 'View racks and map'],
             ['racks.rack.create', 'racks', 'rack', 'create', 'Create racks'],
             ['racks.safety.clear', 'racks', 'safety', 'clear', 'Clear rack safety block'],
+            ['racks.safety.view', 'racks', 'safety', 'view', 'View rack safety inspections, damage and maintenance'],
+            ['racks.safety.inspect', 'racks', 'safety', 'inspect', 'Create templates, schedule and execute rack inspections'],
+            ['racks.safety.report_damage', 'racks', 'safety', 'report_damage', 'Report rack or position damage'],
+            ['racks.safety.maintenance', 'racks', 'safety', 'maintenance', 'Assign and complete rack maintenance repairs'],
 
             ['products.product.view', 'products', 'product', 'view', 'View products'],
             ['products.product.create', 'products', 'product', 'create', 'Create products'],
@@ -88,6 +92,7 @@ class WimsSecuritySeeder extends Seeder
                 'users.user.view', 'roles.role.view', 'audit.log.view',
                 'warehouses.warehouse.view', 'warehouses.warehouse.create', 'warehouses.warehouse.update',
                 'racks.rack.view', 'racks.rack.create', 'racks.safety.clear',
+                'racks.safety.view', 'racks.safety.inspect', 'racks.safety.report_damage', 'racks.safety.maintenance',
                 'products.product.view', 'products.product.create', 'products.product.update',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create',
                 'inventory.dispatch.create', 'inventory.adjustment.approve',
@@ -95,12 +100,14 @@ class WimsSecuritySeeder extends Seeder
             ]],
             ['supervisor', 'Supervisor', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
+                'racks.safety.view', 'racks.safety.inspect', 'racks.safety.report_damage', 'racks.safety.maintenance',
                 'products.product.view', 'products.product.create',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['inventory_executive', 'Inventory Executive', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view',
+                'racks.safety.view', 'racks.safety.report_damage',
                 'products.product.view', 'products.product.create', 'products.product.update',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.adjustment.create',
                 'hu.unit.view', 'hu.unit.create', 'hu.unit.update', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
@@ -108,12 +115,13 @@ class WimsSecuritySeeder extends Seeder
             ['hr_manager', 'HR Manager', 1, 0, ['users.user.view', 'users.user.create', 'users.user.update']],
             ['operator', 'Operator', 1, 0, [
                 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view',
+                'racks.safety.view', 'racks.safety.inspect', 'racks.safety.report_damage',
                 'inventory.stock.view', 'inventory.receipt.create', 'inventory.transfer.create', 'inventory.dispatch.create',
                 'hu.unit.view', 'hu.unit.scan', 'hu.unit.pack', 'hu.label.print',
             ]],
             ['auditor', 'Auditor', 1, 1, [
                 'companies.company.view', 'users.user.view', 'roles.role.view', 'permissions.permission.view',
-                'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'products.product.view', 'inventory.stock.view',
+                'audit.log.view', 'warehouses.warehouse.view', 'racks.rack.view', 'racks.safety.view', 'products.product.view', 'inventory.stock.view',
                 'hu.unit.view',
             ]],
         ];
