@@ -164,3 +164,4 @@ class InventoryController extends BaseController
         return $hdr !== '' ? $hdr : trim((string) ($payload['idempotency_key'] ?? ''));
     }
 }
+

@@ -13,3 +13,4 @@ class CountModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'count_type', 'reference_no', 'status', 'created_by', 'approved_by', 'created_at', 'updated_at'];
 }
+

@@ -13,3 +13,4 @@ All stock-changing endpoints require `wims_auth`, `wims_tenant`, `wims_permit:<c
 - `POST /api/v1/inventory/reverse` (`inventory.adjustment.approve`) — Writes offsetting transaction with `reverses_txn_id`.
 - `POST /api/v1/inventory/adjustments` (`inventory.adjustment.create`)
 - `POST /api/v1/inventory/adjustments/{id}/approve` (`inventory.adjustment.approve`) — Enforces different approver (`403 SELF_APPROVAL_BLOCKED`).
+

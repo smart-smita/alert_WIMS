@@ -314,6 +314,16 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('inv/adjustments/approve/(:num)', 'InventoryEngine::approveAdjustment/$1', ['filter' => 'wims_permit:inventory.adjustment.approve']);
     $routes->get('inv/counts', 'InventoryEngine::counts', ['filter' => 'wims_permit:inventory.stock.view']);
     $routes->post('inv/counts/store', 'InventoryEngine::storeCount', ['filter' => 'wims_permit:inventory.adjustment.create']);
+
+    $routes->get('receiving/expected', 'Receiving::expected', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/expected/store', 'Receiving::storeExpected', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->get('receiving/gate', 'Receiving::gate', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/gate/store', 'Receiving::storeGate', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->get('receiving/receive', 'Receiving::receive', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/grn/start', 'Receiving::startGrn', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/grn/inspect', 'Receiving::inspectItem', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->get('receiving/putaway', 'Receiving::putaway', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/putaway/confirm/(:num)', 'Receiving::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
 });
 
 // WIMS REST API v1
@@ -397,6 +407,12 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->post('inventory/reverse', 'InventoryController::reverse', ['filter' => 'wims_permit:inventory.adjustment.approve']);
     $routes->post('inventory/adjustments', 'InventoryController::requestAdjustment', ['filter' => 'wims_permit:inventory.adjustment.create']);
     $routes->post('inventory/adjustments/(:num)/approve', 'InventoryController::approveAdjustment/$1', ['filter' => 'wims_permit:inventory.adjustment.approve']);
+
+    $routes->post('receiving/expected', 'ReceivingController::createExpected', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/gate-entry', 'ReceivingController::gateEntry', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/grn', 'ReceivingController::startGrn', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/grn/(:num)/inspect', 'ReceivingController::inspectItem/$1', ['filter' => 'wims_permit:inventory.receipt.create']);
+    $routes->post('receiving/putaway/(:num)/confirm', 'ReceivingController::confirmPutaway/$1', ['filter' => ['wims_ratelimit:60', 'wims_permit:inventory.receipt.create']]);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

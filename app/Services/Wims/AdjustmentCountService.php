@@ -195,3 +195,4 @@ final class AdjustmentCountService
         return $newStatus;
     }
 }
+

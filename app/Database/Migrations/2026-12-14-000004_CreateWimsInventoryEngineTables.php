@@ -199,3 +199,4 @@ class CreateWimsInventoryEngineTables extends Migration
         $this->forge->dropTable('wims_inventory_balances', true);
     }
 }
+

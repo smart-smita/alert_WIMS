@@ -231,6 +231,24 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <span>Cycle Counts</span>
             </a>
 
+            <div class="wims-nav-label mt-3">Inbound Receiving</div>
+            <a class="wims-nav-link <?= $activeTag === 'WimsReceivingExpected' ? 'active' : '' ?>" href="<?= base_url('wims/receiving/expected') ?>">
+                <i class="fas fa-file-invoice"></i>
+                <span>Expected Receipts</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsReceivingGate' ? 'active' : '' ?>" href="<?= base_url('wims/receiving/gate') ?>">
+                <i class="fas fa-truck-loading"></i>
+                <span>Gate Entry</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsReceivingGrn' ? 'active' : '' ?>" href="<?= base_url('wims/receiving/receive') ?>">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Receive &amp; Inspect</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsPutaway' ? 'active' : '' ?>" href="<?= base_url('wims/receiving/putaway') ?>">
+                <i class="fas fa-dolly"></i>
+                <span>Putaway Scan</span>
+            </a>
+
             <div class="wims-nav-label mt-3">Configuration</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsWarehouses' ? 'active' : '' ?>" href="<?= base_url('wims/warehouses') ?>">
                 <i class="fas fa-industry"></i>

@@ -13,3 +13,4 @@ class AdjustmentReasonModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'code', 'name', 'requires_approval', 'status', 'created_at'];
 }
+

@@ -13,3 +13,4 @@ class ApprovalRuleModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'rule_key', 'min_variance_qty', 'requires_second_approver', 'status', 'updated_at'];
 }
+

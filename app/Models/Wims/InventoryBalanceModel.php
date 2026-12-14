@@ -13,3 +13,4 @@ class InventoryBalanceModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'client_id', 'position_id', 'product_id', 'batch_id', 'hu_id', 'status', 'qty_on_hand', 'qty_reserved', 'updated_at'];
 }
+

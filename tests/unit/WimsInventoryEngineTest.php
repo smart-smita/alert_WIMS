@@ -150,3 +150,4 @@ final class WimsInventoryEngineTest extends CIUnitTestCase
         $this->assertGreaterThan(0, $txnId);
     }
 }
+

@@ -13,3 +13,4 @@ class CountLineModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'count_id', 'position_id', 'client_id', 'product_id', 'batch_id', 'system_qty', 'counted_qty', 'variance_qty', 'status', 'adjustment_request_id', 'created_at'];
 }
+

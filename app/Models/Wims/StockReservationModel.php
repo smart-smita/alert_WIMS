@@ -13,3 +13,4 @@ class StockReservationModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'client_id', 'position_id', 'product_id', 'batch_id', 'qty', 'reference_type', 'reference_id', 'status', 'created_by', 'created_at', 'updated_at'];
 }
+

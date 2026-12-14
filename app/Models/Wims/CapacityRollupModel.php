@@ -13,3 +13,4 @@ class CapacityRollupModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'position_id', 'used_weight_kg', 'used_volume_cbm', 'used_pallets', 'updated_at'];
 }
+

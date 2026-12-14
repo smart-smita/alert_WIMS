@@ -13,3 +13,4 @@ class AdjustmentRequestModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'warehouse_id', 'client_id', 'position_id', 'product_id', 'batch_id', 'reason_id', 'qty_delta', 'reason_notes', 'requested_by', 'approved_by', 'status', 'txn_id', 'approved_at', 'created_at', 'updated_at'];
 }
+

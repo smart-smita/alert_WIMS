@@ -18,3 +18,4 @@ class StockTransactionModel extends Model
         'reason', 'user_id', 'created_at',
     ];
 }
+
