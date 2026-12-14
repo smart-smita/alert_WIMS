@@ -13,3 +13,4 @@ class AllocationHistoryModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'allocation_id', 'client_id', 'warehouse_id', 'event_type', 'snapshot_json', 'actor_id', 'created_at'];
 }
+

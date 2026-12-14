@@ -145,3 +145,4 @@ class CreateWimsClientsAndSpaceTables extends Migration
         $this->forge->dropTable('wims_clients', true);
     }
 }
+

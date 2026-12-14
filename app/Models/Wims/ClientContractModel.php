@@ -13,3 +13,4 @@ class ClientContractModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'client_id', 'warehouse_id', 'contract_no', 'start_date', 'end_date', 'billing_currency', 'notes', 'status', 'created_at', 'updated_at'];
 }
+

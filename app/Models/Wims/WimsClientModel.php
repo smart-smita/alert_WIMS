@@ -13,3 +13,4 @@ class WimsClientModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = ['company_id', 'code', 'name', 'contact_name', 'contact_email', 'contact_phone', 'billing_address', 'status', 'created_at', 'updated_at'];
 }
+

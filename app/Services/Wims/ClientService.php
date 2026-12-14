@@ -123,3 +123,4 @@ final class ClientService
         return $builder->orderBy('c.id', 'DESC')->get()->getResultArray();
     }
 }
+

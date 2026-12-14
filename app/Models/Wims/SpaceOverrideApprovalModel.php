@@ -17,3 +17,4 @@ class SpaceOverrideApprovalModel extends Model
         'approved_by', 'reason', 'status', 'expires_at', 'approved_at', 'created_at',
     ];
 }
+

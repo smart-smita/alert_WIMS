@@ -178,3 +178,4 @@ final class WimsClientSpaceTest extends CIUnitTestCase
         $this->assertTrue(true);
     }
 }
+

@@ -12,3 +12,4 @@ All endpoints require `wims_auth`, `wims_tenant`, and `wims_permit:<code>`. Clie
 - `GET /api/v1/clients/{id}/utilisation?warehouse_id=...` (`allocations.space.view`) — Returns the 7 measures: `total`, `usable`, `allocated`, `reserved`, `occupied`, `available_within_allocation`, `unallocated`
 - `POST /api/v1/space-overrides` (`allocations.space.create`)
 - `POST /api/v1/space-overrides/{id}/approve` (`allocations.space.approve`) — Enforces different approver (`403 SELF_APPROVAL_BLOCKED`)
+

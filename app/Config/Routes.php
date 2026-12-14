@@ -290,6 +290,10 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->get('space-allocations', 'Clients::allocations', ['filter' => 'wims_permit:allocations.space.view']);
     $routes->post('space-allocations/store', 'Clients::storeAllocation', ['filter' => 'wims_permit:allocations.space.create']);
     $routes->get('client-utilisation', 'Clients::utilisation', ['filter' => 'wims_permit:allocations.space.view']);
+
+    $routes->get('visual/2d', 'VisualWarehouse::map2d', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('visual/3d', 'VisualWarehouse::view3d', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('visual/editor', 'VisualWarehouse::editor', ['filter' => 'wims_permit:warehouses.warehouse.update']);
 });
 
 // WIMS REST API v1
@@ -342,6 +346,16 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1', 'filter' => [
     $routes->get('clients/(:num)/utilisation', 'ClientsController::utilisation/$1', ['filter' => 'wims_permit:allocations.space.view']);
     $routes->post('space-overrides', 'ClientsController::requestOverride', ['filter' => 'wims_permit:allocations.space.create']);
     $routes->post('space-overrides/(:num)/approve', 'ClientsController::approveOverride/$1', ['filter' => 'wims_permit:allocations.space.approve']);
+
+    $routes->get('warehouses/(:num)/scene', 'VisualWarehouseController::scene/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('warehouses/(:num)/scene/overlay', 'VisualWarehouseController::overlay/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('racks/(:num)/elevation', 'VisualWarehouseController::elevation/$1', ['filter' => 'wims_permit:racks.rack.view']);
+    $routes->get('search/locate', 'VisualWarehouseController::search', ['filter' => ['wims_ratelimit:60', 'wims_permit:racks.rack.view']]);
+    $routes->post('warehouses/(:num)/layout-drafts', 'VisualWarehouseController::createDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->put('layout-drafts/(:num)/objects/(:num)', 'VisualWarehouseController::upsertObject/$1/$2', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('layout-drafts/(:num)/validate', 'VisualWarehouseController::validateDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('layout-drafts/(:num)/publish', 'VisualWarehouseController::publishDraft/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->get('warehouses/(:num)/layout-versions', 'VisualWarehouseController::versions/$1', ['filter' => 'wims_permit:racks.rack.view']);
 });
 
 if (file_exists(APPPATH . 'Config/' . ENVIRONMENT . '/Routes.php')) {

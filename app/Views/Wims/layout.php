@@ -198,6 +198,18 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-map-marked-alt"></i>
                 <span>Visual Map &amp; Elevation</span>
             </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsVisual2D' ? 'active' : '' ?>" href="<?= base_url('wims/visual/2d') ?>">
+                <i class="fas fa-vector-square"></i>
+                <span>2D SVG Map</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsVisual3D' ? 'active' : '' ?>" href="<?= base_url('wims/visual/3d') ?>">
+                <i class="fas fa-cube"></i>
+                <span>3D Warehouse</span>
+            </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsLayoutEditor' ? 'active' : '' ?>" href="<?= base_url('wims/visual/editor') ?>">
+                <i class="fas fa-drafting-compass"></i>
+                <span>Layout Editor</span>
+            </a>
             <a class="wims-nav-link <?= $activeTag === 'WimsInventory' ? 'active' : '' ?>" href="<?= base_url('wims/inventory') ?>">
                 <i class="fas fa-boxes"></i>
                 <span>Inventory &amp; Ledger</span>
