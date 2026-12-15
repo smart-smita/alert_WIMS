@@ -24,7 +24,7 @@
                         <label class="form-label">Warehouse</label>
                         <select name="warehouse_id" class="form-select" required>
                             <?php foreach ($warehouses as $w): ?>
-                                <option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option>
+                                <option value="<?= (int) $w['id'] ?>"><?= esc(($w['warehouse_code'] ?? '') . ' - ' . ($w['warehouse_name'] ?? '')) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

@@ -11,10 +11,15 @@ class Dashboard extends WimsBaseController
         $_SESSION['active_btn'] = 'WIMS';
         $_SESSION['active_tag'] = 'WimsDashboard';
 
-        $warehouses = $this->db->table('wims_warehouses')->where('status', 1)->orderBy('warehouse_name', 'ASC')->get()->getResultArray();
+        $companyId  = (int) (\App\Services\Wims\TenantContext::current()->companyId ?: (session()->get('wims_company_id') ?? 1));
+        $warehouses = $this->db->table('wims_warehouses')
+            ->where('company_id', $companyId)
+            ->whereIn('status', ['active', 1, '1'])
+            ->orderBy('warehouse_name', 'ASC')
+            ->get()->getResultArray();
         $selectedWhId = (int) ($this->request->getGet('warehouse_id') ?? 0);
 
-        $posBuilder = $this->db->table('wims_positions');
+        $posBuilder = $this->db->table('wims_positions')->where('company_id', $companyId);
         if ($selectedWhId > 0) {
             $posBuilder->where('warehouse_id', $selectedWhId);
         }
@@ -28,7 +33,7 @@ class Dashboard extends WimsBaseController
         $totalPositions = count($positions);
         $occupancyPct = $totalPositions > 0 ? round(($counts['Occupied'] / $totalPositions) * 100, 1) : 0;
 
-        $racksBuilder = $this->db->table('wims_racks')->where('status', 1);
+        $racksBuilder = $this->db->table('wims_racks')->where('company_id', $companyId)->whereIn('status', ['active', 1, '1']);
         if ($selectedWhId > 0) {
             $racksBuilder->where('warehouse_id', $selectedWhId);
         }

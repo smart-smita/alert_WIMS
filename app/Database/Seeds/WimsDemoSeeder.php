@@ -55,6 +55,33 @@ class WimsDemoSeeder extends Seeder
         $user = $db->table('wims_users')->where('company_id', 1)->orderBy('id', 'ASC')->get()->getRowArray();
         $uid  = $user ? (int) $user['id'] : 1;
 
+        // Ensure a Company Admin / Client Admin user exists for Company 1
+        $clientAdmin = $db->table('wims_users')->where('username', 'clientadmin')->get()->getRowArray();
+        if (!$clientAdmin) {
+            $db->table('wims_users')->insert([
+                'company_id'     => 1,
+                'username'       => 'clientadmin',
+                'email'          => 'clientadmin@wims.local',
+                'full_name'      => 'Client Admin',
+                'password_hash'  => password_hash('ClientAdmin@2026', PASSWORD_DEFAULT),
+                'is_super_admin' => 0,
+                'status'         => 'active',
+                'created_at'     => $now,
+                'updated_at'     => $now,
+            ]);
+            $caId   = (int) $db->insertID();
+            $caRole = $db->table('wims_roles')->where('code', 'company_admin')->get()->getRowArray();
+            if ($caRole) {
+                $db->table('wims_user_scopes')->insert([
+                    'company_id' => 1,
+                    'user_id'    => $caId,
+                    'role_id'    => (int) $caRole['id'],
+                    'status'     => 'active',
+                    'created_at' => $now,
+                ]);
+            }
+        }
+
         $ctx               = new TenantContext();
         $ctx->companyId    = 1;
         $ctx->userId       = $uid;

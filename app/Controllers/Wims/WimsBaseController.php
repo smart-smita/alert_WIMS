@@ -19,6 +19,9 @@ class WimsBaseController extends BaseController
         parent::initController($request, $response, $logger);
         $this->db = \Config\Database::connect();
         (new WimsSchemaService($this->db))->ensureTablesExist();
+        if (\App\Services\Wims\TenantContext::current()->userId === 0 && !empty($request->wimsUser)) {
+            (new \App\Filters\WimsTenantFilter())->before($request);
+        }
     }
 
     protected function denyUnless(bool $allowed, string $message = 'You do not have permission for this WIMS action.')

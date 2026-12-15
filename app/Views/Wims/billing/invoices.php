@@ -8,7 +8,7 @@
         <form method="post" action="<?= base_url('wims/billing/invoices/generate') ?>">
     <?= csrf_field() ?>
             <div class="mb-2"><label class="form-label">Client</label><select name="client_id" class="form-select"><?php foreach ($clients as $c): ?><option value="<?= (int) $c['id'] ?>"><?= esc($c['name']) ?></option><?php endforeach; ?></select></div>
-            <div class="mb-2"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?></select></div>
+            <div class="mb-2"><label class="form-label">Warehouse</label><select name="warehouse_id" class="form-select"><?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc(($w['warehouse_code'] ?? '') . ' - ' . ($w['warehouse_name'] ?? '')) ?></option><?php endforeach; ?></select></div>
             <div class="mb-2"><label class="form-label">Period Start</label><input type="date" name="period_start" class="form-control" value="<?= gmdate('Y-m-01') ?>" /></div>
             <div class="mb-2"><label class="form-label">Period End</label><input type="date" name="period_end" class="form-control" value="<?= gmdate('Y-m-d') ?>" /></div>
             <button type="submit" class="btn btn-primary w-100">Generate Draft</button>

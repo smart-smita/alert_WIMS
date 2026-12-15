@@ -28,7 +28,7 @@
                 <div class="col-md-4">
                     <label class="form-label">Warehouse</label>
                     <select id="whId" class="form-select form-select-lg" required>
-                        <?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc($w['code'] . ' - ' . $w['name']) ?></option><?php endforeach; ?>
+                        <?php foreach ($warehouses as $w): ?><option value="<?= (int) $w['id'] ?>"><?= esc(($w['warehouse_code'] ?? '') . ' - ' . ($w['warehouse_name'] ?? '')) ?></option><?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-4">

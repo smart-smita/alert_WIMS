@@ -213,7 +213,7 @@ $routes->group('Reports', ['namespace' => 'App\Controllers\Reports', 'filter' =>
 });
 
 // Warehouse Inventory Management System (WIMS)
-$routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => 'authfilter'], static function ($routes) {
+$routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => 'wims_auth'], static function ($routes) {
     $routes->get('/', 'Dashboard::index');
     $routes->post('seed-demo', 'Dashboard::seedDemo');
 

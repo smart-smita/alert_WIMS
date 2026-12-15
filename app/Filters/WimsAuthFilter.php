@@ -41,6 +41,35 @@ class WimsAuthFilter implements FilterInterface
             }
         }
 
+        // Bridge legacy ALERT authenticated session (e.g. Client Admin / Admin logging in via /Login)
+        if ($session->has('role')) {
+            $alertEmail = (string) ($session->get('email') ?? $session->get('username') ?? '');
+            $db         = Database::connect();
+            if ($alertEmail !== '' && $db->tableExists('wims_users')) {
+                $matched = $db->table('wims_users')
+                    ->select('id, company_id, username, email, full_name, is_super_admin, status')
+                    ->groupStart()->where('email', $alertEmail)->orWhere('username', $alertEmail)->groupEnd()
+                    ->where('status', 'active')
+                    ->get()->getRowArray();
+                if ($matched) {
+                    $request->wimsUser = $matched;
+                    return null;
+                }
+            }
+            $roleStr = strtolower(trim((string) $session->get('role')));
+            $isSuper = in_array($roleStr, ['super_admin', 'admin', 'client_admin', 'higher_authority'], true);
+            $request->wimsUser = [
+                'id'             => (int) ($session->get('login_id') ?? $session->get('user_id') ?? 1),
+                'company_id'     => (int) ($session->get('company_id') ?? 1),
+                'username'       => (string) ($session->get('username') ?? $session->get('name') ?? 'alert_user'),
+                'email'          => $alertEmail,
+                'full_name'      => (string) ($session->get('name') ?? 'ALERT User'),
+                'is_super_admin' => $isSuper ? 1 : 0,
+                'status'         => 'active',
+            ];
+            return null;
+        }
+
         if (str_starts_with(trim($request->uri->getPath(), '/'), 'api/')) {
             return Services::response()->setStatusCode(401)->setJSON(['success' => false, 'error' => 'UNAUTHENTICATED']);
         }
