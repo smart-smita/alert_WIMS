@@ -16,15 +16,21 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
     <link href="<?= base_url('assets/css/style.bundle.css') ?>" rel="stylesheet" type="text/css" />
     <style>
         :root {
-            --wims-sidebar-bg: #0f172a;
-            --wims-sidebar-hover: #1e293b;
-            --wims-accent: #3b82f6;
-            --wims-bg: #f1f5f9;
-            --wims-sidebar-w: 256px;
+            --wims-sidebar-bg: linear-gradient(180deg, #090d1e 0%, #0f172a 55%, #111b36 100%);
+            --wims-sidebar-hover: rgba(99, 102, 241, 0.14);
+            --wims-accent: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
+            --wims-bg: #eef2f7;
+            --wims-sidebar-w: 268px;
         }
         body {
             background-color: var(--wims-bg);
+            background-image:
+                radial-gradient(at 12% 10%, rgba(59, 130, 246, 0.08) 0px, transparent 42%),
+                radial-gradient(at 88% 15%, rgba(16, 185, 129, 0.07) 0px, transparent 40%),
+                radial-gradient(at 80% 90%, rgba(139, 92, 246, 0.07) 0px, transparent 45%);
+            background-attachment: fixed;
             font-family: Inter, system-ui, -apple-system, sans-serif;
+            color: #0f172a;
             margin: 0;
         }
         .wims-shell {
@@ -42,74 +48,112 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
             bottom: 0;
             left: 0;
             z-index: 1040;
-            transition: transform 0.25s ease;
+            box-shadow: 6px 0 32px rgba(9, 13, 30, 0.28);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .wims-brand {
             padding: 1.25rem 1.25rem 1rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.85rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(139, 92, 246, 0.08));
         }
         .wims-brand-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
             color: #fff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             flex-shrink: 0;
+            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transform: perspective(200px) rotateY(-6deg);
+        }
+        .wims-sidebar-search {
+            padding: 0.75rem 0.9rem 0.35rem;
+        }
+        .wims-sidebar-search input {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            padding: 0.45rem 0.75rem;
+        }
+        .wims-sidebar-search input::placeholder {
+            color: #94a3b8;
+        }
+        .wims-sidebar-search input:focus {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+            color: #ffffff;
         }
         .wims-nav {
             flex: 1;
             overflow-y: auto;
-            padding: 1rem 0.75rem;
+            padding: 0.5rem 0.75rem 1rem;
         }
+        .wims-nav::-webkit-scrollbar { width: 5px; }
+        .wims-nav::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 99px; }
         .wims-nav-label {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #64748b;
-            padding: 0.5rem 0.75rem 0.35rem;
-            font-weight: 700;
+            letter-spacing: 0.09em;
+            color: #7dd3fc;
+            padding: 0.6rem 0.75rem 0.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
         }
         .wims-nav-link {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            padding: 0.65rem 0.85rem;
-            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            border-radius: 10px;
             color: #cbd5e1;
             text-decoration: none;
             font-weight: 500;
-            font-size: 0.92rem;
-            margin-bottom: 0.2rem;
-            transition: background 0.15s ease, color 0.15s ease;
+            font-size: 0.89rem;
+            margin-bottom: 0.22rem;
+            transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
         .wims-nav-link i {
-            width: 18px;
+            width: 20px;
             text-align: center;
             font-size: 0.95rem;
             color: #94a3b8;
+            transition: color 0.15s ease, transform 0.15s ease;
         }
         .wims-nav-link:hover {
             background: var(--wims-sidebar-hover);
             color: #ffffff;
+            transform: translateX(3px);
+        }
+        .wims-nav-link:hover i {
+            color: #38bdf8;
         }
         .wims-nav-link.active {
             background: var(--wims-accent);
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+            font-weight: 600;
+            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.28);
         }
         .wims-nav-link.active i {
             color: #ffffff;
+            transform: scale(1.08);
         }
         .wims-sidebar-footer {
-            padding: 0.9rem 1rem;
+            padding: 0.95rem 1rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.75);
             font-size: 0.8rem;
             color: #94a3b8;
         }
@@ -121,8 +165,11 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
             min-width: 0;
         }
         .wims-topbar {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.75);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
             padding: 0.75rem 1.5rem;
             display: flex;
             align-items: center;
@@ -132,12 +179,28 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
             top: 0;
             z-index: 1020;
         }
+        .wims-quick-pill {
+            border-radius: 999px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .wims-quick-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+        }
         .wims-content {
             flex: 1;
             padding: 1.5rem;
         }
         .wims-footer {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
             border-top: 1px solid #e2e8f0;
             padding: 0.85rem 1.5rem;
             font-size: 0.8rem;
@@ -147,16 +210,42 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(9, 13, 30, 0.6);
+            backdrop-filter: blur(3px);
             z-index: 1035;
         }
         .wims-backdrop.show {
             display: block;
         }
         .card {
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            border-radius: 14px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .card:hover {
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+        }
+        .card-header {
+            border-bottom: 1px solid #f1f5f9;
+            background: transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            border: none;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+        }
+        .table thead th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            font-weight: 700;
         }
         @media (max-width: 991.98px) {
             .wims-sidebar {
@@ -181,14 +270,18 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
     <!-- Dedicated WIMS Sidebar -->
     <aside id="wimsSidebar" class="wims-sidebar">
         <div class="wims-brand">
-            <span class="wims-brand-icon"><i class="fas fa-warehouse"></i></span>
+            <span class="wims-brand-icon"><i class="fas fa-cubes"></i></span>
             <div>
-                <div class="fw-bolder text-white fs-5 lh-1">WIMS</div>
-                <div class="text-muted" style="font-size: 11px;">Warehouse &amp; Rack Suite</div>
+                <div class="fw-bolder text-white fs-4 lh-1 tracking-tight">WIMS</div>
+                <div class="text-info fw-semibold" style="font-size: 11px;">3D Warehouse &amp; Rack Suite</div>
             </div>
         </div>
 
-        <nav class="wims-nav">
+        <div class="wims-sidebar-search">
+            <input type="search" id="wimsNavFilter" class="form-control form-control-sm" placeholder="Filter menu (e.g. 3D, Safety, Billing)..." />
+        </div>
+
+        <nav class="wims-nav" id="wimsSidebarNav">
             <div class="wims-nav-label">Operations</div>
             <a class="wims-nav-link <?= $activeTag === 'WimsDashboard' ? 'active' : '' ?>" href="<?= base_url('wims') ?>">
                 <i class="fas fa-tachometer-alt"></i>
@@ -446,7 +539,7 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
             <div class="fw-semibold text-white text-truncate"><?= esc($userName) ?></div>
             <div class="d-flex justify-content-between align-items-center mt-1">
                 <span class="badge bg-primary bg-opacity-25 text-info"><?= esc($roleLabel) ?></span>
-                <a href="<?= base_url('Login/logout') ?>" class="text-danger text-decoration-none fw-semibold">Sign out</a>
+                <a href="<?= $standalone ? base_url('wims/logout') : base_url('Login/logout') ?>" class="text-danger text-decoration-none fw-semibold">Sign out</a>
             </div>
         </div>
     </aside>
@@ -465,8 +558,17 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 </nav>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge badge-light-primary d-none d-md-inline-flex align-items-center gap-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="<?= base_url('wims/visual/2d') ?>" class="wims-quick-pill d-none d-xl-inline-flex text-white" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);">
+                    <i class="fas fa-vector-square"></i> 2D Map
+                </a>
+                <a href="<?= base_url('wims/visual/3d') ?>" class="wims-quick-pill d-none d-md-inline-flex text-white" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">
+                    <i class="fas fa-cube"></i> 3D View
+                </a>
+                <a href="<?= base_url('wims/billing/kpis') ?>" class="wims-quick-pill d-none d-xl-inline-flex text-white" style="background:linear-gradient(135deg,#10b981,#059669);">
+                    <i class="fas fa-chart-line"></i> KPIs
+                </a>
+                <span class="badge badge-light-primary d-none d-md-inline-flex align-items-center gap-1 py-2 px-3 rounded-pill">
                     <i class="fas fa-user-shield fs-8"></i> <?= esc($roleLabel) ?>
                 </span>
                 <?php if (!$standalone): ?>
@@ -510,6 +612,17 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
     }
     if (backdrop) {
         backdrop.addEventListener('click', closeDrawer);
+    }
+    const navFilter = document.getElementById('wimsNavFilter');
+    const navBox = document.getElementById('wimsSidebarNav');
+    if (navFilter && navBox) {
+        navFilter.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            navBox.querySelectorAll('.wims-nav-link').forEach(link => {
+                const txt = link.textContent.toLowerCase();
+                link.style.display = (!q || txt.includes(q)) ? 'flex' : 'none';
+            });
+        });
     }
 })();
 </script>

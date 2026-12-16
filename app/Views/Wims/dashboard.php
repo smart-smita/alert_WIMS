@@ -33,46 +33,61 @@
                 </button>
             </form>
         <?php endif; ?>
-        <a href="<?= base_url('wims/map') ?>" class="btn btn-sm btn-light-primary">
-            <i class="fas fa-map-marked-alt me-1"></i> Visual Map
+        <a href="<?= base_url('wims/visual/2d?warehouse_id=' . (int) $selectedWhId) ?>" class="btn btn-sm text-white" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);">
+            <i class="fas fa-vector-square me-1"></i> 2D Map
+        </a>
+        <a href="<?= base_url('wims/visual/3d?warehouse_id=' . (int) $selectedWhId) ?>" class="btn btn-sm text-white" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">
+            <i class="fas fa-cube me-1"></i> 3D Warehouse
         </a>
     </div>
 </div>
 
-<!-- KPI Row -->
-<div class="row g-5 mb-6">
-    <div class="col-md-3">
-        <div class="card card-flush h-100 border-start border-4 border-primary">
-            <div class="card-body py-5">
-                <div class="text-muted fw-semibold fs-7">Total Warehouses / Racks</div>
-                <div class="fs-2 fw-bolder text-dark mt-1"><?= count($warehouses) ?> <span class="fs-6 text-muted fw-normal">/ <?= $totalRacks ?> racks</span></div>
+<!-- 3D Multi-Color KPI Row -->
+<div class="row g-4 mb-6">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100 text-white" style="background:linear-gradient(135deg,#3b82f6 0%,#4f46e5 100%);box-shadow:0 12px 24px rgba(59,130,246,0.28);">
+            <div class="card-body py-5 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-white text-opacity-75 fw-semibold fs-7">Warehouses / Racks</div>
+                    <div class="fs-2 fw-bolder mt-1"><?= count($warehouses) ?> <span class="fs-6 fw-normal text-white text-opacity-75">/ <?= $totalRacks ?> racks</span></div>
+                </div>
+                <span class="rounded-3 p-3 bg-white bg-opacity-20"><i class="fas fa-warehouse fs-2 text-white"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-flush h-100 border-start border-4 border-success">
-            <div class="card-body py-5">
-                <div class="text-muted fw-semibold fs-7">Position Occupancy</div>
-                <div class="fs-2 fw-bolder text-dark mt-1"><?= $occupancyPct ?>%</div>
-                <div class="text-muted fs-8 mt-1"><?= $counts['Occupied'] ?> occupied / <?= $totalPositions ?> positions</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100 text-white" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%);box-shadow:0 12px 24px rgba(16,185,129,0.28);">
+            <div class="card-body py-5 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-white text-opacity-75 fw-semibold fs-7">Position Occupancy</div>
+                    <div class="fs-2 fw-bolder mt-1"><?= $occupancyPct ?>%</div>
+                    <div class="text-white text-opacity-75 fs-8 mt-1"><?= $counts['Occupied'] ?> occupied / <?= $totalPositions ?> positions</div>
+                </div>
+                <span class="rounded-3 p-3 bg-white bg-opacity-20"><i class="fas fa-chart-pie fs-2 text-white"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-flush h-100 border-start border-4 border-info">
-            <div class="card-body py-5">
-                <div class="text-muted fw-semibold fs-7">Total Stock On-Hand</div>
-                <div class="fs-2 fw-bolder text-dark mt-1"><?= number_format($totalUnits, 2) ?></div>
-                <div class="text-muted fs-8 mt-1"><?= $counts['Empty'] ?> empty &middot; <?= $counts['Reserved'] ?> reserved</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100 text-white" style="background:linear-gradient(135deg,#06b6d4 0%,#0284c7 100%);box-shadow:0 12px 24px rgba(6,182,212,0.28);">
+            <div class="card-body py-5 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-white text-opacity-75 fw-semibold fs-7">Total Stock On-Hand</div>
+                    <div class="fs-2 fw-bolder mt-1"><?= number_format($totalUnits, 2) ?></div>
+                    <div class="text-white text-opacity-75 fs-8 mt-1"><?= $counts['Empty'] ?> empty &middot; <?= $counts['Reserved'] ?> reserved</div>
+                </div>
+                <span class="rounded-3 p-3 bg-white bg-opacity-20"><i class="fas fa-boxes fs-2 text-white"></i></span>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card card-flush h-100 border-start border-4 border-danger">
-            <div class="card-body py-5">
-                <div class="text-muted fw-semibold fs-7">Safety Blocked Positions</div>
-                <div class="fs-2 fw-bolder text-danger mt-1"><?= $counts['Blocked'] ?></div>
-                <div class="text-muted fs-8 mt-1"><?= count($openFindings) ?> open rack findings</div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 h-100 text-white" style="background:linear-gradient(135deg,#f43f5e 0%,#e11d48 100%);box-shadow:0 12px 24px rgba(244,63,94,0.28);">
+            <div class="card-body py-5 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-white text-opacity-75 fw-semibold fs-7">Safety Blocked Positions</div>
+                    <div class="fs-2 fw-bolder mt-1"><?= $counts['Blocked'] ?></div>
+                    <div class="text-white text-opacity-75 fs-8 mt-1"><?= count($openFindings) ?> open rack findings</div>
+                </div>
+                <span class="rounded-3 p-3 bg-white bg-opacity-20"><i class="fas fa-shield-alt fs-2 text-white"></i></span>
             </div>
         </div>
     </div>
