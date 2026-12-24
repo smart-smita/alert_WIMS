@@ -199,6 +199,7 @@
 
     function addColumnGuard(parent, x, z, mat) {
         const g = new THREE.Group();
+        g.userData.isSafetyGuard = true;
         const shield = new THREE.Mesh(
             getGeom('colGuard', () => new THREE.BoxGeometry(0.18, 0.45, 0.18)),
             mat.guard
@@ -215,20 +216,23 @@
     }
 
     function addEndAisleBarrier(parent, x, depth, mat) {
+        const barrierGrp = new THREE.Group();
+        barrierGrp.userData.isSafetyGuard = true;
         const zSpan = Math.max(0.6, depth - 0.1);
         const railGeom = getGeom('barrierRail_' + zSpan.toFixed(2), () => new THREE.CylinderGeometry(0.035, 0.035, zSpan, 8));
         const postGeom = getGeom('barrierPost', () => new THREE.CylinderGeometry(0.045, 0.045, 0.55, 8));
         [-depth / 2 + 0.08, depth / 2 - 0.08].forEach(pz => {
             const post = new THREE.Mesh(postGeom, mat.guard);
             post.position.set(x, 0.275, pz);
-            parent.add(post);
+            barrierGrp.add(post);
         });
         [0.2, 0.46].forEach(ry => {
             const rail = new THREE.Mesh(railGeom, mat.guard);
             rail.rotation.x = Math.PI / 2;
             rail.position.set(x, ry, 0);
-            parent.add(rail);
+            barrierGrp.add(rail);
         });
+        parent.add(barrierGrp);
     }
 
     function addStrut(parent, p1, p2, radius, mat) {
@@ -353,6 +357,7 @@
             }
         }
         parent.add(grp);
+        return grp;
     }
 
     function normalizeType(rack) {
@@ -514,12 +519,28 @@
             );
             strip.position.set(cx, beamTopY - 0.06, zF + 0.045);
             strip.visible = (statusMode === 'position');
+            strip.userData = {
+                isStatusStrip: true,
+                rackId: rack.id,
+                positionId: pos.id,
+                locationCode: pos.location_code || '',
+                bayNo: pos.bay_no,
+                levelNo: pos.level_no
+            };
             grp.add(strip);
             markers.push(strip);
 
             if (qty > 0) {
                 occupiedCount++;
-                buildPalletWithCargo(grp, cx, beamTopY, 0, bayW * 0.88, d * 0.88, levelH, qty, mat);
+                const cargoGrp = buildPalletWithCargo(grp, cx, beamTopY, 0, bayW * 0.88, d * 0.88, levelH, qty, mat);
+                cargoGrp.userData = {
+                    isCargo: true,
+                    rackId: rack.id,
+                    positionId: pos.id,
+                    locationCode: pos.location_code || '',
+                    bayNo: pos.bay_no,
+                    levelNo: pos.level_no
+                };
             }
         });
 

@@ -182,6 +182,26 @@ $kpis = $kpis ?? [
 .wims3d-kpi-chip:hover { border-color: #3b82f6; transform: translateY(-1px); }
 .wims3d-kpi-chip .lbl { font-size: 11px; color: #64748b; font-weight: 600; }
 .wims3d-kpi-chip .val { font-size: 15px; font-weight: 800; color: #0f172a; }
+.wims3d-left-drawer {
+    position: absolute; top: 14px; left: 14px; bottom: 96px; width: 245px; z-index: 8;
+    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; color: #f8fafc;
+    display: none; flex-direction: column; overflow: hidden;
+    box-shadow: 0 16px 36px rgba(15,23,42,0.32);
+}
+.wims3d-left-drawer.is-open { display: flex; }
+.wims3d-left-drawer-hdr {
+    padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700;
+}
+.wims3d-left-drawer-body { padding: 10px 12px; overflow-y: auto; flex: 1; font-size: 11.5px; }
+.wims3d-hier-btn {
+    display: flex; justify-content: space-between; align-items: center; width: 100%;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    color: #f8fafc; border-radius: 7px; padding: 5px 8px; margin-bottom: 5px;
+    font-size: 11.5px; cursor: pointer; text-align: left;
+}
+.wims3d-hier-btn:hover { background: rgba(59,130,246,0.35); border-color: #60a5fa; }
 </style>
 
 <div class="wims3d-shell">
@@ -207,6 +227,7 @@ $kpis = $kpis ?? [
             </select>
 
             <div class="d-flex align-items-center gap-1">
+                <button type="button" class="wims3d-icon-btn" title="Hierarchy & Visibility Controls" onclick="document.getElementById('wims3dLeftDrawer').classList.toggle('is-open')"><i class="bi bi-list-nested"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Home / Reset View" onclick="setCameraPreset('iso')"><i class="bi bi-house"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Zoom In" onclick="zoomCamera(0.82)"><i class="bi bi-plus-lg"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Zoom Out" onclick="zoomCamera(1.22)"><i class="bi bi-dash-lg"></i></button>
@@ -302,7 +323,23 @@ $kpis = $kpis ?? [
             </svg>
         </div>
 
-        <div class="wims3d-hint">Click: Select Rack &middot; Double-click: Focus &middot; Drag: Orbit &middot; Right-drag: Pan &middot; Scroll: Zoom &middot; Esc: Close</div>
+        <div class="wims3d-hint">Click: Select Rack / Position &middot; Double-click: Focus &middot; Drag: Orbit &middot; Right-drag: Pan &middot; Scroll: Zoom &middot; Esc: Close</div>
+
+        <!-- Collapsible Left Hierarchy & Visibility Drawer -->
+        <div class="wims3d-left-drawer" id="wims3dLeftDrawer">
+            <div class="wims3d-left-drawer-hdr">
+                <span><i class="bi bi-diagram-3 me-1"></i>Hierarchy &amp; Visibility</span>
+                <button type="button" class="btn btn-sm btn-link text-white p-0" onclick="document.getElementById('wims3dLeftDrawer').classList.remove('is-open')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="wims3d-left-drawer-body">
+                <div class="text-uppercase text-info fw-bold mb-1" style="font-size:10px;letter-spacing:.5px;">Visibility</div>
+                <label class="d-flex align-items-center gap-2 mb-1" style="cursor:pointer;"><input type="checkbox" checked onchange="toggleFlag('isCargo', this.checked)"> Pallets &amp; Cargo</label>
+                <label class="d-flex align-items-center gap-2 mb-1" style="cursor:pointer;"><input type="checkbox" checked onchange="toggleFlag('isSafetyGuard', this.checked)"> Safety Guards</label>
+                <label class="d-flex align-items-center gap-2 mb-3" style="cursor:pointer;"><input type="checkbox" checked onchange="toggleFlag('isRackLabel', this.checked)"> Rack Labels</label>
+                <div class="text-uppercase text-info fw-bold mb-1" style="font-size:10px;letter-spacing:.5px;">Racks</div>
+                <div id="wims3dHierarchyList"></div>
+            </div>
+        </div>
 
         <!-- Floating In-Viewport 6-Tab Rack Details Drawer -->
         <div class="wims3d-panel" id="rack3dPanel" role="dialog" aria-label="Rack Details">
@@ -440,7 +477,11 @@ function initThree() {
     });
     window.addEventListener('mouseup', () => { isDragging = false; });
     window.addEventListener('mousemove', e => {
-        if (!isDragging) return;
+        if (!isDragging) {
+            const hit = raycastTarget(e);
+            dom.style.cursor = hit ? 'pointer' : 'grab';
+            return;
+        }
         const dx = e.clientX - prevMouse.x;
         const dy = e.clientY - prevMouse.y;
         prevMouse = { x: e.clientX, y: e.clientY };
@@ -466,12 +507,15 @@ function initThree() {
     dom.addEventListener('mousedown', e => { downPos = { x: e.clientX, y: e.clientY }; });
     dom.addEventListener('click', e => {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
-        const hitId = raycastRackId(e);
-        if (hitId) selectRack(hitId, false);
+        const hit = raycastTarget(e);
+        if (hit && hit.rackId) {
+            if (hit.positionId) activeTab = 'elevation';
+            selectRack(hit.rackId, false, hit.positionId || null);
+        }
     });
     dom.addEventListener('dblclick', e => {
-        const hitId = raycastRackId(e);
-        if (hitId) selectRack(hitId, true);
+        const hit = raycastTarget(e);
+        if (hit && hit.rackId) selectRack(hit.rackId, true, hit.positionId || null);
     });
 
     window.addEventListener('resize', () => {
@@ -497,7 +541,7 @@ function initThree() {
     return true;
 }
 
-function raycastRackId(e) {
+function raycastTarget(e) {
     const dom = renderer.domElement;
     const rect = dom.getBoundingClientRect();
     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -506,11 +550,26 @@ function raycastRackId(e) {
     const hits = raycaster.intersectObjects(Object.values(rackGroups), true);
     if (hits.length > 0) {
         let obj = hits[0].object;
-        while (obj && !obj.userData.rackId) obj = obj.parent;
-        return obj ? obj.userData.rackId : null;
+        let rackId = null, positionId = null, locationCode = null;
+        while (obj) {
+            if (!positionId && obj.userData && obj.userData.positionId) {
+                positionId = obj.userData.positionId;
+                locationCode = obj.userData.locationCode || '';
+            }
+            if (!rackId && obj.userData && obj.userData.rackId) rackId = obj.userData.rackId;
+            obj = obj.parent;
+        }
+        return rackId ? { rackId, positionId, locationCode } : null;
     }
     return null;
 }
+
+window.toggleFlag = function(flag, isVisible) {
+    if (!scene) return;
+    scene.traverse(obj => {
+        if (obj.userData && obj.userData[flag]) obj.visible = isVisible;
+    });
+};
 
 function updateCameraPosition() {
     if (!camera) return;
@@ -711,6 +770,7 @@ function buildWarehouseScene(data) {
 
         const label = makeRackLabelSprite(rack.rack_code || ('R-' + rack.id));
         label.position.set(0, h + 0.65, 0);
+        label.userData.isRackLabel = true;
         grp.add(label);
 
         scene.add(grp);
@@ -721,6 +781,10 @@ function buildWarehouseScene(data) {
     });
 
     applyLayerColors();
+    const hList = document.getElementById('wims3dHierarchyList');
+    if (hList) {
+        hList.innerHTML = racks.map(rk => `<button type="button" class="wims3d-hier-btn" onclick="selectRack(${rk.id}, true)"><span>${escapeHtml(rk.rack_code || ('R-' + rk.id))}</span><span class="opacity-75">${rk.bays_count || 0}B×${rk.levels_count || 0}L</span></button>`).join('');
+    }
     setCameraPreset(document.getElementById('preset3dSelect').value || 'iso', true);
 
     if (selectedRackId && rackGroups[selectedRackId]) {
@@ -771,7 +835,7 @@ function clearRackSelection() {
     document.getElementById('rack3dPanel').classList.remove('is-open');
 }
 
-async function selectRack(rackId, focusCam = false) {
+async function selectRack(rackId, focusCam = false, focusPositionId = null) {
     selectedRackId = rackId;
     const grp = rackGroups[rackId];
     const meta = rackMetaMap[rackId];
@@ -808,6 +872,10 @@ async function selectRack(rackId, focusCam = false) {
             <a href="${baseUrl}/wims/visual/editor?warehouse_id=${whId}" class="btn btn-xs btn-light-dark ms-auto"><i class="bi bi-sliders me-1"></i>Edit</a>
         `;
         switchRackTab(activeTab);
+        if (focusPositionId && selectedRackPayload.positions) {
+            const matched = selectedRackPayload.positions.find(p => String(p.id) === String(focusPositionId));
+            if (matched) window.showPosInElevatedCard(matched);
+        }
     } catch (err) {
         document.getElementById('rack3dDetailBody').innerHTML = '<div class="alert alert-danger mb-0">Failed to load rack details.</div>';
     }
