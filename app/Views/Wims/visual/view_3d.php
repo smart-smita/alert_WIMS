@@ -2,397 +2,255 @@
 
 <?= $this->section('breadcrumb_title_li') ?>
 <li class="breadcrumb-item text-muted">Visual Warehouse</li>
-<li class="breadcrumb-item text-dark">3D View</li>
+<li class="breadcrumb-item text-dark">3D Digital Twin</li>
 <?= $this->endSection() ?>
 
 <?= $this->section('main_body') ?>
 <?php
 $kpis = $kpis ?? [
-    'warehouses' => count($warehouses ?? []),
-    'racks'      => 0,
-    'stock_qty'  => 0,
-    'safety'     => 0,
-    'occ_pct'    => 0,
+    'warehouses'    => count($warehouses ?? []),
+    'zones'         => 0,
+    'racks'         => 0,
+    'bays'          => 0,
+    'positions'     => 0,
+    'occupied_pos'  => 0,
+    'available_pos' => 0,
+    'reserved_pos'  => 0,
+    'blocked_pos'   => 0,
+    'stock_qty'     => 0,
+    'safety'        => 0,
+    'maint_alerts'  => 0,
+    'occ_pct'       => 0,
 ];
 ?>
 <style>
-.wims3d-shell {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
+.wims3d-shell { display: flex; flex-direction: column; gap: 10px; }
 .wims3d-topbar {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 8px 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
-.wims3d-toggle-group {
-    display: inline-flex;
-    background: #f1f5f9;
-    padding: 4px;
-    border-radius: 10px;
-    gap: 4px;
-}
+.wims3d-toggle-group { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 9px; gap: 3px; }
 .wims3d-toggle-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    color: #475569;
-    transition: all .15s ease;
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
+    border-radius: 7px; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    color: #475569; transition: all .15s ease;
 }
-.wims3d-toggle-btn.active {
-    background: #1d6feb;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(29, 111, 235, 0.3);
-}
-.wims3d-toggle-btn:not(.active):hover {
-    color: #0f172a;
-    background: #e2e8f0;
-}
+.wims3d-toggle-btn.active { background: #1d6feb; color: #ffffff; box-shadow: 0 2px 6px rgba(29,111,235,0.28); }
+.wims3d-toggle-btn:not(.active):hover { color: #0f172a; background: #e2e8f0; }
 .wims3d-icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    color: #334155;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 14px;
-    transition: all .15s ease;
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0;
+    background: #ffffff; color: #334155; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; font-size: 13.5px; transition: all .15s ease;
 }
-.wims3d-icon-btn:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-    color: #0f172a;
-}
+.wims3d-icon-btn:hover { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
 .wims3d-live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #047857;
-    font-size: 12px;
-    font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0;
+    color: #047857; font-size: 12px; font-weight: 700;
 }
-.wims3d-live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+.wims3d-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+.wims3d-search-wrap { position: relative; width: 225px; }
+.wims3d-search-results {
+    position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; z-index: 30;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.16); max-height: 260px; overflow-y: auto; display: none;
 }
-.wims3d-workspace {
-    display: block;
-    width: 100%;
+.wims3d-search-item {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent;
+    padding: 8px 11px; font-size: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
 }
+.wims3d-search-item:hover { background: #eff6ff; }
+.wims3d-search-item:last-child { border-bottom: 0; }
+
+/* Full-width unobstructed 3D viewport */
 .wims3d-stage {
-    position: relative;
-    width: 100%;
-    height: calc(100vh - 250px);
-    min-height: 580px;
-    border-radius: 16px;
-    overflow: hidden;
+    position: relative; width: 100%; height: calc(100vh - 245px); min-height: 580px;
+    border-radius: 16px; overflow: hidden;
     background: linear-gradient(180deg, #dbe4ee 0%, #c8d4e3 100%);
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid #cbd5e1; box-shadow: 0 8px 24px rgba(15,23,42,0.08);
 }
-#wims3dContainer {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-}
-#wims3dContainer:active {
-    cursor: grabbing;
-}
+#wims3dContainer { width: 100%; height: 100%; display: block; cursor: grab; }
+#wims3dContainer:active { cursor: grabbing; }
+
+/* Collapsible dark glass legend (top-left) */
 .wims3d-legend {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 5;
-    background: rgba(15, 23, 42, 0.84);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    padding: 10px 14px;
-    color: #f8fafc;
-    font-size: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 138px;
+    position: absolute; top: 14px; left: 14px; z-index: 5;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    padding: 8px 12px; color: #f8fafc; font-size: 11.5px; min-width: 142px;
 }
-.wims3d-legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 500;
+.wims3d-legend-toggle {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    border: 0; background: transparent; color: #f8fafc; font-weight: 700; font-size: 11.5px;
+    padding: 0; cursor: pointer; gap: 10px;
 }
-.wims3d-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
+.wims3d-legend-list { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+.wims3d-legend.collapsed .wims3d-legend-list { display: none; }
+.wims3d-legend-item { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.wims3d-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
 .wims3d-callout {
-    position: absolute;
-    z-index: 6;
-    pointer-events: none;
-    transform: translate(-50%, -115%);
-    background: rgba(15, 35, 66, 0.92);
-    border: 1px solid #38bdf8;
-    border-radius: 10px;
-    padding: 7px 12px;
-    color: #ffffff;
-    font-size: 12px;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
-    display: none;
+    position: absolute; z-index: 6; pointer-events: none; transform: translate(-50%, -115%);
+    background: rgba(15, 35, 66, 0.94); border: 1px solid #38bdf8; border-radius: 10px;
+    padding: 6px 11px; color: #ffffff; font-size: 11.5px; white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(2,132,199,0.35); display: none;
 }
 .wims3d-callout-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #10b981;
-    color: #fff;
-    font-size: 11px;
-    margin-right: 6px;
+    display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+    border-radius: 50%; background: #10b981; color: #fff; font-size: 10px; margin-right: 5px;
 }
 .wims3d-gizmo {
-    position: absolute;
-    left: 14px;
-    bottom: 14px;
-    z-index: 5;
-    width: 78px;
-    height: 78px;
-    border-radius: 12px;
-    background: rgba(15, 23, 42, 0.72);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
+    position: absolute; left: 14px; bottom: 14px; z-index: 5; width: 74px; height: 74px;
+    border-radius: 12px; background: rgba(15,23,42,0.74); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center;
+    justify-content: center; pointer-events: none;
 }
 .wims3d-hint {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    z-index: 5;
-    background: rgba(15, 23, 42, 0.72);
-    color: #e2e8f0;
-    font-size: 11px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    pointer-events: none;
+    position: absolute; left: 98px; bottom: 14px; z-index: 5;
+    background: rgba(15,23,42,0.74); color: #e2e8f0; font-size: 11px;
+    padding: 5px 10px; border-radius: 8px; pointer-events: none;
 }
+
+/* Floating In-Viewport Rack Details Drawer (shown strictly on click/search) */
 .wims3d-panel {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    bottom: 48px;
-    width: 350px;
-    max-width: calc(100% - 28px);
-    z-index: 8;
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(10px);
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    overflow: hidden;
-    display: none;
-    flex-direction: column;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24);
+    position: absolute; top: 14px; right: 14px; bottom: 48px; width: 390px;
+    max-width: calc(100% - 28px); z-index: 9;
+    background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+    border: 1px solid #cbd5e1; border-radius: 14px; overflow: hidden;
+    display: none; flex-direction: column;
+    box-shadow: 0 20px 44px rgba(15,23,42,0.26);
 }
-.wims3d-panel.is-open {
-    display: flex;
-}
+.wims3d-panel.is-open { display: flex; }
 .wims3d-panel-header {
     background: linear-gradient(135deg, #0f294a 0%, #163b6b 100%);
-    color: #ffffff;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    color: #ffffff; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between;
 }
+.wims3d-tabs {
+    display: flex; gap: 2px; overflow-x: auto; background: #f1f5f9;
+    padding: 5px 8px; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.wims3d-tab-btn {
+    border: 0; background: transparent; color: #475569; font-size: 11.5px; font-weight: 600;
+    padding: 5px 9px; border-radius: 7px; white-space: nowrap; cursor: pointer;
+}
+.wims3d-tab-btn.active { background: #1d6feb; color: #ffffff; }
+.wims3d-tab-btn:not(.active):hover { background: #e2e8f0; color: #0f172a; }
 .wims3d-panel-body {
-    padding: 16px;
-    overflow-y: auto;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    padding: 13px 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 11px;
+}
+.wims3d-panel-footer {
+    border-top: 1px solid #e2e8f0; padding: 9px 12px; background: #f8fafc;
+    display: flex; flex-wrap: wrap; gap: 6px;
 }
 .wims3d-occ-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px;
+    padding: 10px 12px; display: flex; align-items: center; gap: 12px;
 }
-.wims3d-stock-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px;
+.wims3d-kv { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12px; padding: 3px 0; }
+.wims3d-kv .k { color: #64748b; flex-shrink: 0; }
+.wims3d-kv .v { color: #0f172a; font-weight: 600; text-align: right; word-break: break-word; overflow-wrap: anywhere; }
+.wims3d-elev-level { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px; margin-bottom: 7px; }
+.wims3d-elev-grid { display: grid; gap: 5px; }
+.wims3d-pos-cell {
+    border: 1px solid #cbd5e1; background: #ffffff; border-radius: 6px;
+    padding: 5px 6px; font-size: 10.5px; text-align: left; cursor: pointer;
 }
-.wims3d-kv {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    font-size: 12.5px;
-    padding: 3px 0;
+.wims3d-pos-cell:hover, .wims3d-pos-cell.active { border-color: #1d6feb; box-shadow: 0 0 0 2px rgba(29,111,235,0.18); }
+.wims3d-pos-cell.occupied { background: #eff6ff; border-color: #60a5fa; }
+.wims3d-pos-cell.reserved { background: #fff7ed; border-color: #fb923c; }
+.wims3d-pos-cell.blocked { background: #fef2f2; border-color: #f87171; }
+
+/* Compact 12-KPI strip */
+.wims3d-kpi-strip {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
 }
-.wims3d-kv .k {
-    color: #64748b;
-    flex-shrink: 0;
+@media (max-width: 1299px) { .wims3d-kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .wims3d-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wims3d-kpi-chip {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 7px 11px; display: flex; align-items: center; justify-content: space-between;
+    text-decoration: none; color: inherit; transition: border-color .12s ease, transform .12s ease;
 }
-.wims3d-kv .v {
-    color: #0f172a;
-    font-weight: 600;
-    text-align: right;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-}
-.wims3d-pos-btn {
-    width: 100%;
-    text-align: left;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    transition: all .12s ease;
-}
-.wims3d-pos-btn:hover, .wims3d-pos-btn.active {
-    border-color: #1d6feb;
-    background: #eff6ff;
-}
-.wims3d-kpis {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-}
-@media (max-width: 1399px) {
-    .wims3d-kpis {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-@media (max-width: 767px) {
-    .wims3d-kpis {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-.wims3d-kpi-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: inherit;
-    transition: transform .12s ease, box-shadow .12s ease;
-}
-.wims3d-kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-}
-.wims3d-kpi-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-}
+.wims3d-kpi-chip:hover { border-color: #3b82f6; transform: translateY(-1px); }
+.wims3d-kpi-chip .lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+.wims3d-kpi-chip .val { font-size: 15px; font-weight: 800; color: #0f172a; }
 </style>
 
 <div class="wims3d-shell">
-    <!-- Top Control Bar -->
+    <!-- Compact Enterprise Top Toolbar -->
     <div class="wims3d-topbar">
         <div class="d-flex flex-wrap align-items-center gap-2">
             <div class="wims3d-toggle-group">
-                <a href="<?= base_url('wims/visual/3d?warehouse_id=' . (int) $selectedWhId) ?>" class="wims3d-toggle-btn active">
+                <a href="<?= base_url('wims/visual/3d?warehouse_id=' . (int) $selectedWhId) ?>" class="wims3d-toggle-btn active" title="3D Warehouse Digital Twin">
                     <i class="bi bi-box-seam"></i> 3D View
                 </a>
-                <a href="<?= base_url('wims/visual/2d?warehouse_id=' . (int) $selectedWhId) ?>" class="wims3d-toggle-btn">
+                <a href="<?= base_url('wims/visual/2d?warehouse_id=' . (int) $selectedWhId) ?>" class="wims3d-toggle-btn" title="2D SVG Floor Plan">
                     <i class="bi bi-map"></i> 2D Map
                 </a>
             </div>
 
-            <div class="d-flex align-items-center gap-1 ms-1">
-                <span class="text-muted fs-8 fw-semibold">View:</span>
-                <select id="preset3dSelect" class="form-select form-select-sm w-auto" onchange="setCameraPreset(this.value)">
-                    <option value="iso" selected>Isometric</option>
-                    <option value="top">Top</option>
-                    <option value="front">Front</option>
-                    <option value="side">Side</option>
-                </select>
-            </div>
+            <select id="preset3dSelect" class="form-select form-select-sm w-auto" title="Camera Preset" onchange="setCameraPreset(this.value)">
+                <option value="iso" selected>View: Isometric</option>
+                <option value="top">View: Top</option>
+                <option value="front">View: Front</option>
+                <option value="back">View: Back</option>
+                <option value="left">View: Left</option>
+                <option value="right">View: Right</option>
+            </select>
 
             <div class="d-flex align-items-center gap-1">
-                <button type="button" class="wims3d-icon-btn" title="Reset View" onclick="setCameraPreset('iso')"><i class="bi bi-house"></i></button>
+                <button type="button" class="wims3d-icon-btn" title="Home / Reset View" onclick="setCameraPreset('iso')"><i class="bi bi-house"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Zoom In" onclick="zoomCamera(0.82)"><i class="bi bi-plus-lg"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Zoom Out" onclick="zoomCamera(1.22)"><i class="bi bi-dash-lg"></i></button>
+                <button type="button" class="wims3d-icon-btn" title="Fit Warehouse to Screen" onclick="fitWarehouseToScreen()"><i class="bi bi-aspect-ratio"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Fullscreen" onclick="toggle3dFullscreen()"><i class="bi bi-arrows-fullscreen"></i></button>
-                <button type="button" class="wims3d-icon-btn" title="Refresh Scene" onclick="load3dScene(true)"><i class="bi bi-arrow-clockwise"></i></button>
+                <button type="button" class="wims3d-icon-btn" title="Refresh Live Data" onclick="load3dScene(true)"><i class="bi bi-arrow-clockwise"></i></button>
             </div>
 
-            <select id="layer3dSelect" class="form-select form-select-sm w-auto">
+            <select id="statusModeSelect" class="form-select form-select-sm w-auto" title="Visualization Mode" onchange="applyLayerColors()">
+                <option value="rack">Mode: Rack Status</option>
+                <option value="position">Mode: Position Status</option>
+            </select>
+
+            <select id="layer3dSelect" class="form-select form-select-sm w-auto" title="Operational Layer">
                 <option value="occupancy">Layer: Occupancy</option>
-                <option value="rack_safety">Layer: Rack Safety</option>
+                <option value="capacity">Layer: Capacity</option>
+                <option value="client">Layer: Client Allocation</option>
                 <option value="expiry">Layer: Expiry</option>
+                <option value="rack_safety">Layer: Rack Safety</option>
                 <option value="damage">Layer: Damage</option>
                 <option value="maintenance">Layer: Maintenance</option>
+                <option value="movement">Layer: Stock Movement</option>
             </select>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <div class="input-group input-group-sm" style="width: 220px;">
-                <input type="text" id="search3dInput" class="form-control" placeholder="Search Rack, SKU, or Location...">
-                <button type="button" id="search3dBtn" class="btn btn-primary"><i class="bi bi-search"></i></button>
+            <div class="wims3d-search-wrap">
+                <div class="input-group input-group-sm">
+                    <input type="text" id="search3dInput" class="form-control" placeholder="Search Rack, SKU, Location..." autocomplete="off">
+                    <button type="button" id="resetSearch3dBtn" class="btn btn-outline-secondary d-none" title="Reset Search" onclick="resetSmartSearch()"><i class="bi bi-x"></i></button>
+                    <button type="button" id="search3dBtn" class="btn btn-primary" title="Search"><i class="bi bi-search"></i></button>
+                </div>
+                <div id="search3dResults" class="wims3d-search-results"></div>
             </div>
 
             <form method="get" action="<?= base_url('wims/visual/3d') ?>" class="m-0">
-                <select name="warehouse_id" class="form-select form-select-sm" style="min-width: 170px;" onchange="this.form.submit()">
+                <select name="warehouse_id" class="form-select form-select-sm" style="min-width:170px;" onchange="this.form.submit()" title="Select Warehouse">
                     <?php foreach ($warehouses as $w): ?>
                         <option value="<?= (int) $w['id'] ?>" <?= $selectedWhId == $w['id'] ? 'selected' : '' ?>><?= esc($w['warehouse_name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </form>
 
-            <span class="wims3d-live-pill">
+            <span class="wims3d-live-pill" title="Connected to live WIMS database">
                 <span class="wims3d-live-dot"></span> Live
             </span>
         </div>
@@ -402,106 +260,88 @@ $kpis = $kpis ?? [
         WebGL is unavailable on this device. <a href="<?= base_url('wims/visual/2d?warehouse_id=' . (int) $selectedWhId) ?>" class="fw-bold">Open 2D SVG Map</a>.
     </div>
 
-    <!-- Main Stage + Right Rack Details Panel -->
-    <div class="wims3d-workspace" id="wims3dWorkspace">
-        <div class="wims3d-stage" id="wims3dStage">
-            <div id="wims3dContainer"></div>
+    <!-- Full-Width 3D Viewport -->
+    <div class="wims3d-stage" id="wims3dStage">
+        <div id="wims3dContainer"></div>
 
-            <!-- Floating Legend -->
-            <div class="wims3d-legend">
-                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#22c55e;"></span> Empty</div>
+        <!-- Collapsible Status Legend (Always Colour + Text) -->
+        <div class="wims3d-legend" id="wims3dLegend">
+            <button type="button" class="wims3d-legend-toggle" onclick="document.getElementById('wims3dLegend').classList.toggle('collapsed')">
+                <span>Status Legend</span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="wims3d-legend-list">
+                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#22c55e;"></span> Empty / Normal</div>
                 <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#3b82f6;"></span> Occupied</div>
-                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#f59e0b;"></span> Reserved</div>
-                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#ef4444;"></span> Blocked</div>
+                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#f59e0b;"></span> Reserved / Attention</div>
+                <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#ef4444;"></span> Blocked / Critical</div>
                 <div class="wims3d-legend-item"><span class="wims3d-dot" style="background:#a855f7;"></span> Maintenance</div>
+                <div class="wims3d-legend-item mt-1 pt-1 border-top border-secondary border-opacity-50" style="font-size:10.5px;color:#cbd5e1;" id="activeLayerLabel">Layer: Occupancy</div>
             </div>
+        </div>
 
-            <!-- Selected Rack Callout -->
-            <div id="wims3dCallout" class="wims3d-callout">
-                <span class="wims3d-callout-badge"><i class="bi bi-check"></i></span>
-                <strong id="calloutTitle">Rack</strong>
-                <div id="calloutSub" style="font-size:11px; color:#cbd5e1; margin-top:2px;">Occupancy: 0%</div>
-            </div>
+        <!-- Floating Rack Callout Tooltip -->
+        <div id="wims3dCallout" class="wims3d-callout">
+            <span class="wims3d-callout-badge"><i class="bi bi-check"></i></span>
+            <strong id="calloutTitle">Rack</strong>
+            <div id="calloutSub" style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">Occupancy: 0%</div>
+        </div>
 
-            <!-- Bottom-Left Axis Gizmo -->
-            <div class="wims3d-gizmo">
-                <svg viewBox="0 0 80 80" width="66" height="66" aria-label="3D Axes X Y Z">
-                    <line x1="36" y1="44" x2="36" y2="14" stroke="#3b82f6" stroke-width="2.5"/>
-                    <polygon points="36,10 32,18 40,18" fill="#3b82f6"/>
-                    <text x="36" y="9" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">Y</text>
+        <!-- Bottom-Left Axis Gizmo -->
+        <div class="wims3d-gizmo">
+            <svg viewBox="0 0 80 80" width="64" height="64" aria-label="3D Axes X Y Z">
+                <line x1="36" y1="44" x2="36" y2="14" stroke="#3b82f6" stroke-width="2.5"/>
+                <polygon points="36,10 32,18 40,18" fill="#3b82f6"/>
+                <text x="36" y="9" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">Y</text>
+                <line x1="36" y1="44" x2="64" y2="56" stroke="#ef4444" stroke-width="2.5"/>
+                <polygon points="68,58 59,58 62,51" fill="#ef4444"/>
+                <text x="72" y="64" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">X</text>
+                <line x1="36" y1="44" x2="12" y2="60" stroke="#22c55e" stroke-width="2.5"/>
+                <polygon points="8,62 17,61 13,54" fill="#22c55e"/>
+                <text x="8" y="72" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">Z</text>
+            </svg>
+        </div>
 
-                    <line x1="36" y1="44" x2="64" y2="56" stroke="#ef4444" stroke-width="2.5"/>
-                    <polygon points="68,58 59,58 62,51" fill="#ef4444"/>
-                    <text x="72" y="64" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">X</text>
+        <div class="wims3d-hint">Click: Select Rack &middot; Double-click: Focus &middot; Drag: Orbit &middot; Right-drag: Pan &middot; Scroll: Zoom &middot; Esc: Close</div>
 
-                    <line x1="36" y1="44" x2="12" y2="60" stroke="#22c55e" stroke-width="2.5"/>
-                    <polygon points="8,62 17,61 13,54" fill="#22c55e"/>
-                    <text x="8" y="72" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">Z</text>
-                </svg>
-            </div>
-
-            <div class="wims3d-hint">Drag to Orbit &middot; Right-drag to Pan &middot; Scroll to Zoom &middot; Click Rack to Inspect</div>
-
-            <!-- Floating In-Viewport Rack Details Panel (shown on click) -->
-            <div class="wims3d-panel" id="rack3dPanel" role="dialog" aria-label="Rack Details">
-                <div class="wims3d-panel-header">
-                    <div class="fw-bold fs-5">Rack Details</div>
-                    <button type="button" class="btn btn-sm btn-link text-white p-0" title="Close Details" onclick="clearRackSelection()">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
+        <!-- Floating In-Viewport 6-Tab Rack Details Drawer -->
+        <div class="wims3d-panel" id="rack3dPanel" role="dialog" aria-label="Rack Details">
+            <div class="wims3d-panel-header">
+                <div>
+                    <div class="fw-bold fs-6" id="panelRackTitle">Rack Details</div>
+                    <div style="font-size:11px;opacity:.8;" id="panelRackSub">Warehouse &rsaquo; Zone &rsaquo; Rack</div>
                 </div>
-                <div class="wims3d-panel-body" id="rack3dDetailBody"></div>
+                <button type="button" class="btn btn-sm btn-link text-white p-0" title="Close (Esc)" onclick="clearRackSelection()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
             </div>
+            <div class="wims3d-tabs" id="rack3dTabs">
+                <button type="button" class="wims3d-tab-btn active" data-tab="overview" onclick="switchRackTab('overview')">Overview</button>
+                <button type="button" class="wims3d-tab-btn" data-tab="elevation" onclick="switchRackTab('elevation')">Bays &amp; Levels</button>
+                <button type="button" class="wims3d-tab-btn" data-tab="inventory" onclick="switchRackTab('inventory')">Inventory</button>
+                <button type="button" class="wims3d-tab-btn" data-tab="capacity" onclick="switchRackTab('capacity')">Capacity</button>
+                <button type="button" class="wims3d-tab-btn" data-tab="safety" onclick="switchRackTab('safety')">Safety</button>
+                <button type="button" class="wims3d-tab-btn" data-tab="movements" onclick="switchRackTab('movements')">History</button>
+            </div>
+            <div class="wims3d-panel-body" id="rack3dDetailBody"></div>
+            <div class="wims3d-panel-footer" id="rack3dPanelFooter"></div>
         </div>
     </div>
 
-    <!-- Bottom Live KPI Strip + Quick Actions -->
-    <div class="wims3d-kpis">
-        <a href="<?= base_url('wims/warehouses') ?>" class="wims3d-kpi-card">
-            <div class="wims3d-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-building"></i></div>
-            <div>
-                <div class="text-muted fs-8">Total Warehouses</div>
-                <div class="fw-bolder fs-4 text-dark"><?= number_format((int) $kpis['warehouses']) ?></div>
-            </div>
-        </a>
-        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-card">
-            <div class="wims3d-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-grid-3x3-gap"></i></div>
-            <div>
-                <div class="text-muted fs-8">Total Racks</div>
-                <div class="fw-bolder fs-4 text-dark"><?= number_format((int) $kpis['racks']) ?></div>
-            </div>
-        </a>
-        <a href="<?= base_url('wims/inventory') ?>" class="wims3d-kpi-card">
-            <div class="wims3d-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-box2-heart"></i></div>
-            <div>
-                <div class="text-muted fs-8">Total Stock Items</div>
-                <div class="fw-bolder fs-4 text-dark"><?= number_format((float) $kpis['stock_qty'], 0) ?></div>
-            </div>
-        </a>
-        <a href="<?= base_url('wims/safety/inspections') ?>" class="wims3d-kpi-card">
-            <div class="wims3d-kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-shield-exclamation"></i></div>
-            <div>
-                <div class="text-muted fs-8">Safety Alerts</div>
-                <div class="fw-bolder fs-4 text-dark"><?= number_format((int) $kpis['safety']) ?></div>
-            </div>
-        </a>
-        <a href="<?= base_url('wims/reports') ?>" class="wims3d-kpi-card">
-            <div class="wims3d-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-pie-chart"></i></div>
-            <div>
-                <div class="text-muted fs-8">Occupancy</div>
-                <div class="fw-bolder fs-4 text-dark"><?= number_format((float) $kpis['occ_pct'], 1) ?>%</div>
-            </div>
-        </a>
-        <div class="wims3d-kpi-card flex-column align-items-start justify-content-center gap-1" style="cursor:default;">
-            <div class="fw-bold fs-8 text-dark"><i class="bi bi-lightning-charge-fill text-primary me-1"></i>Quick Actions</div>
-            <div class="d-flex flex-wrap gap-2 fs-8">
-                <a href="<?= base_url('wims/receiving') ?>" class="text-primary fw-semibold text-decoration-none">Add Stock</a>
-                <span class="text-muted">|</span>
-                <a href="<?= base_url('wims/inventory/transfer') ?>" class="text-primary fw-semibold text-decoration-none">Transfer</a>
-                <span class="text-muted">|</span>
-                <a href="<?= base_url('wims/safety/inspections') ?>" class="text-primary fw-semibold text-decoration-none">Inspection</a>
-            </div>
-        </div>
+    <!-- Compact 12-KPI Database Summary Strip -->
+    <div class="wims3d-kpi-strip">
+        <a href="<?= base_url('wims/warehouses') ?>" class="wims3d-kpi-chip"><span class="lbl">Warehouses</span><span class="val"><?= number_format((int) $kpis['warehouses']) ?></span></a>
+        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-chip"><span class="lbl">Zones</span><span class="val"><?= number_format((int) $kpis['zones']) ?></span></a>
+        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-chip"><span class="lbl">Racks</span><span class="val"><?= number_format((int) $kpis['racks']) ?></span></a>
+        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-chip"><span class="lbl">Bays</span><span class="val"><?= number_format((int) $kpis['bays']) ?></span></a>
+        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-chip"><span class="lbl">Positions</span><span class="val"><?= number_format((int) $kpis['positions']) ?></span></a>
+        <a href="<?= base_url('wims/inventory') ?>" class="wims3d-kpi-chip"><span class="lbl">Occupied Pos</span><span class="val text-primary"><?= number_format((int) $kpis['occupied_pos']) ?></span></a>
+        <a href="<?= base_url('wims/locations') ?>" class="wims3d-kpi-chip"><span class="lbl">Available Pos</span><span class="val text-success"><?= number_format((int) $kpis['available_pos']) ?></span></a>
+        <a href="<?= base_url('wims/inventory') ?>" class="wims3d-kpi-chip"><span class="lbl">Reserved Pos</span><span class="val text-warning"><?= number_format((int) $kpis['reserved_pos']) ?></span></a>
+        <a href="<?= base_url('wims/safety/inspections') ?>" class="wims3d-kpi-chip"><span class="lbl">Blocked Pos</span><span class="val text-danger"><?= number_format((int) $kpis['blocked_pos']) ?></span></a>
+        <a href="<?= base_url('wims/reports') ?>" class="wims3d-kpi-chip"><span class="lbl">Occupancy</span><span class="val text-info"><?= number_format((float) $kpis['occ_pct'], 1) ?>%</span></a>
+        <a href="<?= base_url('wims/safety/inspections') ?>" class="wims3d-kpi-chip"><span class="lbl">Safety Alerts</span><span class="val text-danger"><?= number_format((int) $kpis['safety']) ?></span></a>
+        <a href="<?= base_url('wims/safety/maintenance') ?>" class="wims3d-kpi-chip"><span class="lbl">Maintenance</span><span class="val" style="color:#9333ea;"><?= number_format((int) $kpis['maint_alerts']) ?></span></a>
     </div>
 </div>
 <?= $this->endSection() ?>
@@ -520,23 +360,50 @@ let renderer, scene, camera, raycaster, mouse;
 let sceneData = <?= json_encode($initialScene ?? null) ?>;
 let overlayData = <?= json_encode(($initialOverlay['items'] ?? null) ?? new stdClass()) ?>;
 let rackGroups = {};
+let rackStatusBars = {};
+let rackPositionMarkers = {};
 let rackMetaMap = {};
 let selectedRackId = null;
+let selectedRackPayload = null;
+let activeTab = 'overview';
 let selectionOutline = null;
-let camTarget = new THREE.Vector3(16, 1.5, 11);
-let camSpherical = { radius: 34, theta: 0.72, phi: 1.02 };
+
+// Smooth camera animation state
+let camTarget = new THREE.Vector3(20, 1.5, 14);
+let camSpherical = { radius: 42, theta: 0.72, phi: 1.02 };
+let desiredTarget = null;
+let desiredSpherical = null;
 let isDragging = false, dragMode = 'orbit', prevMouse = { x: 0, y: 0 };
 
-const STATUS_COLORS = {
-    empty: 0x22c55e,
-    occupied: 0x3b82f6,
-    reserved: 0xf59e0b,
-    blocked: 0xef4444,
-    maintenance: 0xa855f7,
-    normal: 0x22c55e,
-    attention: 0xf59e0b,
-    repair: 0xa855f7
+// Shared reusable materials (GPU efficiency)
+const sharedMats = {};
+function getSharedMat(key, factory) {
+    if (!sharedMats[key]) sharedMats[key] = factory();
+    return sharedMats[key];
+}
+
+const COLOR_HEX = {
+    green:  0x22c55e,
+    blue:   0x3b82f6,
+    yellow: 0xf59e0b,
+    orange: 0xf97316,
+    red:    0xef4444,
+    purple: 0xa855f7,
+    grey:   0x94a3b8
 };
+
+function resolveOverlayColor(rackId) {
+    const ov = overlayData[rackId];
+    if (ov && ov.color && COLOR_HEX[ov.color] !== undefined) {
+        if (ov.color === 'green' && String(ov.status_text || '').toLowerCase().includes('occupied')) {
+            return { hex: COLOR_HEX.blue, text: ov.status_text };
+        }
+        return { hex: COLOR_HEX[ov.color], text: ov.status_text || ov.color };
+    }
+    const meta = rackMetaMap[rackId];
+    if (meta && meta.occupiedPos > 0) return { hex: COLOR_HEX.blue, text: 'Occupied' };
+    return { hex: COLOR_HEX.green, text: 'Empty' };
+}
 
 function initThree() {
     const container = document.getElementById('wims3dContainer');
@@ -555,33 +422,18 @@ function initThree() {
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xd5dfea);
-    scene.fog = new THREE.Fog(0xd5dfea, 48, 125);
+    scene.fog = new THREE.Fog(0xd5dfea, 55, 165);
 
-    camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.2, 240);
+    camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.2, 260);
     raycaster = new THREE.Raycaster();
     mouse = new THREE.Vector2();
-
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.45);
-    scene.add(hemi);
-
-    const sun = new THREE.DirectionalLight(0xfffbeb, 0.9);
-    sun.position.set(28, 38, 26);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 110;
-    sun.shadow.camera.left = -35;
-    sun.shadow.camera.right = 35;
-    sun.shadow.camera.top = 35;
-    sun.shadow.camera.bottom = -35;
-    scene.add(sun);
 
     const dom = renderer.domElement;
     dom.addEventListener('contextmenu', e => e.preventDefault());
     dom.addEventListener('mousedown', e => {
         isDragging = true;
+        desiredTarget = null;
+        desiredSpherical = null;
         dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
         prevMouse = { x: e.clientX, y: e.clientY };
     });
@@ -592,19 +444,20 @@ function initThree() {
         const dy = e.clientY - prevMouse.y;
         prevMouse = { x: e.clientX, y: e.clientY };
         if (dragMode === 'orbit') {
-            camSpherical.theta -= dx * 0.0075;
-            camSpherical.phi = Math.max(0.18, Math.min(1.48, camSpherical.phi - dy * 0.0075));
+            camSpherical.theta -= dx * 0.007;
+            camSpherical.phi = Math.max(0.16, Math.min(1.48, camSpherical.phi - dy * 0.007));
         } else {
             const forward = new THREE.Vector3().subVectors(camTarget, camera.position).setY(0).normalize();
             const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-            camTarget.addScaledVector(right, -dx * 0.045);
-            camTarget.addScaledVector(forward, dy * 0.045);
+            camTarget.addScaledVector(right, -dx * 0.05);
+            camTarget.addScaledVector(forward, dy * 0.05);
         }
         updateCameraPosition();
     });
     dom.addEventListener('wheel', e => {
         e.preventDefault();
-        camSpherical.radius = Math.max(8, Math.min(95, camSpherical.radius + e.deltaY * 0.03));
+        desiredSpherical = null;
+        camSpherical.radius = Math.max(7, Math.min(120, camSpherical.radius + e.deltaY * 0.035));
         updateCameraPosition();
     }, { passive: false });
 
@@ -612,18 +465,12 @@ function initThree() {
     dom.addEventListener('mousedown', e => { downPos = { x: e.clientX, y: e.clientY }; });
     dom.addEventListener('click', e => {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
-        const rect = dom.getBoundingClientRect();
-        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(mouse, camera);
-        const hits = raycaster.intersectObjects(Object.values(rackGroups), true);
-        if (hits.length > 0) {
-            let obj = hits[0].object;
-            while (obj && !obj.userData.rackId) obj = obj.parent;
-            if (obj && obj.userData.rackId) {
-                selectRack(obj.userData.rackId);
-            }
-        }
+        const hitId = raycastRackId(e);
+        if (hitId) selectRack(hitId, false);
+    });
+    dom.addEventListener('dblclick', e => {
+        const hitId = raycastRackId(e);
+        if (hitId) selectRack(hitId, true);
     });
 
     window.addEventListener('resize', () => {
@@ -631,10 +478,37 @@ function initThree() {
         camera.aspect = container.clientWidth / container.clientHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
+        updateCalloutPosition();
+    });
+
+    window.addEventListener('keydown', e => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'Escape') {
+            clearRackSelection();
+            document.getElementById('search3dResults').style.display = 'none';
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            setCameraPreset('iso');
+        }
     });
 
     animate();
     return true;
+}
+
+function raycastRackId(e) {
+    const dom = renderer.domElement;
+    const rect = dom.getBoundingClientRect();
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(Object.values(rackGroups), true);
+    if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.rackId) obj = obj.parent;
+        return obj ? obj.userData.rackId : null;
+    }
+    return null;
 }
 
 function updateCameraPosition() {
@@ -650,189 +524,179 @@ function updateCameraPosition() {
 }
 
 function zoomCamera(factor) {
-    camSpherical.radius = Math.max(8, Math.min(95, camSpherical.radius * factor));
+    desiredSpherical = null;
+    camSpherical.radius = Math.max(7, Math.min(120, camSpherical.radius * factor));
     updateCameraPosition();
 }
 
-function setCameraPreset(preset) {
+function setCameraPreset(preset, instant = false) {
     const sel = document.getElementById('preset3dSelect');
     if (sel && sel.value !== preset) sel.value = preset;
-    const dims = (sceneData && sceneData.dimensions) ? sceneData.dimensions : { length_m: 40, width_m: 26, height_m: 10 };
-    const cx = (parseFloat(dims.length_m) || 40) / 2;
-    const cz = (parseFloat(dims.width_m) || 26) / 2;
-    camTarget.set(cx, 1.5, cz);
-    const maxSpan = Math.max(cx, cz, 14);
-    if (preset === 'top') camSpherical = { radius: maxSpan * 2.1, theta: 0.01, phi: 0.14 };
-    else if (preset === 'front') camSpherical = { radius: maxSpan * 1.9, theta: 0.0, phi: 1.32 };
-    else if (preset === 'side') camSpherical = { radius: maxSpan * 1.9, theta: Math.PI / 2, phi: 1.32 };
-    else camSpherical = { radius: maxSpan * 1.85, theta: 0.72, phi: 1.02 };
-    updateCameraPosition();
+    const dims = (sceneData && sceneData.dimensions) ? sceneData.dimensions : { length_m: 60, width_m: 40, height_m: 12 };
+    const cx = (parseFloat(dims.length_m) || 60) / 2;
+    const cz = (parseFloat(dims.width_m) || 40) / 2;
+    const maxSpan = Math.max(cx, cz, 16);
+    const tTarget = new THREE.Vector3(cx, 1.5, cz);
+    let tSph;
+    if (preset === 'top') tSph = { radius: maxSpan * 2.1, theta: 0.01, phi: 0.14 };
+    else if (preset === 'front') tSph = { radius: maxSpan * 1.9, theta: 0.0, phi: 1.3 };
+    else if (preset === 'back') tSph = { radius: maxSpan * 1.9, theta: Math.PI, phi: 1.3 };
+    else if (preset === 'left') tSph = { radius: maxSpan * 1.9, theta: -Math.PI / 2, phi: 1.3 };
+    else if (preset === 'right') tSph = { radius: maxSpan * 1.9, theta: Math.PI / 2, phi: 1.3 };
+    else tSph = { radius: maxSpan * 1.8, theta: 0.72, phi: 1.02 };
+
+    if (instant) {
+        camTarget.copy(tTarget);
+        camSpherical = tSph;
+        desiredTarget = null;
+        desiredSpherical = null;
+        updateCameraPosition();
+    } else {
+        desiredTarget = tTarget;
+        desiredSpherical = tSph;
+    }
+}
+
+function fitWarehouseToScreen() {
+    setCameraPreset('iso', false);
+}
+
+function focusCameraOnRack(rackId) {
+    const grp = rackGroups[rackId];
+    if (!grp) return;
+    desiredTarget = new THREE.Vector3(grp.position.x, 2.2, grp.position.z);
+    desiredSpherical = { radius: 15, theta: camSpherical.theta, phi: 1.05 };
 }
 
 function makeRackLabelSprite(text) {
     const canvas = document.createElement('canvas');
-    canvas.width = 192;
-    canvas.height = 64;
+    canvas.width = 192; canvas.height = 60;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#1d4ed8';
     ctx.beginPath();
-    ctx.roundRect(12, 8, 168, 44, 10);
+    ctx.roundRect(10, 6, 172, 46, 10);
     ctx.fill();
     ctx.strokeStyle = '#93c5fd';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+    ctx.font = 'bold 25px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 96, 31);
+    ctx.fillText(text, 96, 30);
     const tex = new THREE.CanvasTexture(canvas);
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-    const sp = new THREE.Sprite(mat);
-    sp.scale.set(1.9, 0.64, 1);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.scale.set(1.9, 0.6, 1);
     return sp;
 }
 
-function buildEnvironment(L, W, H) {
-    // Concrete floor
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x9aa5b1, roughness: 0.85, metalness: 0.05 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(L + 8, W + 8), floorMat);
+function disposeGroup(root) {
+    root.traverse(obj => {
+        if (obj.geometry && !obj.userData.sharedGeom) obj.geometry.dispose();
+        if (obj.material && obj.material.map) obj.material.map.dispose();
+    });
+}
+
+function buildEnvironment(L, W, H, objects) {
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(L + 8, W + 8),
+        getSharedMat('floor', () => new THREE.MeshStandardMaterial({ color: 0xa0aab5, roughness: 0.88 }))
+    );
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(L / 2, 0, W / 2);
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(Math.max(L, W) + 4, Math.round((Math.max(L, W) + 4) / 2), 0x64748b, 0x7c8a9b);
+    const grid = new THREE.GridHelper(Math.max(L, W) + 4, Math.round((Math.max(L, W) + 4) / 2), 0x64748b, 0x8492a6);
     grid.position.set(L / 2, 0.01, W / 2);
     scene.add(grid);
 
-    // Yellow safety perimeter aisle lines
-    const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const borderH = 0.02;
-    const strips = [
-        [L - 2, 0.12, L / 2, 1.5],
-        [L - 2, 0.12, L / 2, W - 1.5],
-        [0.12, W - 3, 1.5, W / 2],
-        [0.12, W - 3, L - 1.5, W / 2],
-        [L - 4, 0.1, L / 2, W * 0.48]
-    ];
-    strips.forEach(([sx, sz, px, pz]) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), lineMat);
-        m.rotation.x = -Math.PI / 2;
-        m.position.set(px, borderH, pz);
-        scene.add(m);
-    });
+    // Yellow safety perimeter aisle markings
+    const lineMat = getSharedMat('safetyLine', () => new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    [[L - 2, 0.12, L / 2, 1.5], [L - 2, 0.12, L / 2, W - 1.5], [0.12, W - 3, 1.5, W / 2], [0.12, W - 3, L - 1.5, W / 2]]
+        .forEach(([sx, sz, px, pz]) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), lineMat);
+            m.rotation.x = -Math.PI / 2;
+            m.position.set(px, 0.02, pz);
+            scene.add(m);
+        });
 
-    // Back & Side Walls + Steel Columns + Roof Trusses
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9, side: THREE.DoubleSide });
+    // Clean perimeter walls & thin columns (no overhead roof beams obstructing racks)
+    const wallMat = getSharedMat('wall', () => new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.92, side: THREE.DoubleSide }));
     const backWall = new THREE.Mesh(new THREE.PlaneGeometry(L, H), wallMat);
     backWall.position.set(L / 2, H / 2, 0);
     scene.add(backWall);
-
     const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
     leftWall.rotation.y = Math.PI / 2;
     leftWall.position.set(0, H / 2, W / 2);
     scene.add(leftWall);
 
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.35, roughness: 0.65 });
-    for (let x = 0; x <= L; x += 10) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, H, 0.24), steelMat);
+    const steelMat = getSharedMat('steel', () => new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.35, roughness: 0.65 }));
+    for (let x = 0; x <= L; x += 12) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, H, 0.22), steelMat);
         col.position.set(x, H / 2, 0.14);
         scene.add(col);
     }
 
-    // Loading Dock Door + Delivery Truck + Bollards on Left Wall
-    const dockDoor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 4.2, 4.6),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
-    );
-    dockDoor.position.set(0.1, 2.1, W * 0.65);
-    scene.add(dockDoor);
-
-    const truckGrp = new THREE.Group();
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.6, 2.3), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
-    cab.position.set(2.3, 1.35, 0);
-    cab.castShadow = true;
-    truckGrp.add(cab);
-    const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 1.9), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    windshield.position.set(3.41, 1.9, 0);
-    truckGrp.add(windshield);
-    const trailer = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.1, 2.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    trailer.position.set(-0.5, 1.65, 0);
-    trailer.castShadow = true;
-    truckGrp.add(trailer);
-    truckGrp.position.set(1.8, 0, W * 0.65);
-    scene.add(truckGrp);
-
-    const bollardMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
-    [W * 0.65 - 2.6, W * 0.65 + 2.6].forEach(bz => {
-        const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 12), bollardMat);
-        bol.position.set(0.6, 0.55, bz);
-        scene.add(bol);
+    // Render DB zone/dock/staging floor pads from scene objects
+    objects.forEach(o => {
+        if (o.object_type === 'rack') return;
+        const w = parseFloat(o.width) || 4;
+        const d = parseFloat(o.depth) || 4;
+        const px = parseFloat(o.x) + w / 2;
+        const pz = parseFloat(o.z) + d / 2;
+        const isZone = o.object_type === 'zone';
+        const isDock = o.object_type === 'dock';
+        const padMat = new THREE.MeshStandardMaterial({
+            color: isZone ? 0xbfdbfe : (isDock ? 0x99f6e4 : 0xfed7aa),
+            transparent: true,
+            opacity: isZone ? 0.28 : 0.65,
+            roughness: 0.85
+        });
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(w, d), padMat);
+        pad.rotation.x = -Math.PI / 2;
+        pad.position.set(px, isZone ? 0.025 : 0.04, pz);
+        scene.add(pad);
     });
-
-    // Yellow Forklift carrying a pallet in main aisle
-    const forkGrp = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.0, 1.15), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
-    body.position.set(0, 0.65, 0);
-    body.castShadow = true;
-    forkGrp.add(body);
-    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.5, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    mast.position.set(0.95, 1.25, 0);
-    forkGrp.add(mast);
-    const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b, wireframe: true }));
-    cabRoof.position.set(-0.1, 1.65, 0);
-    forkGrp.add(cabRoof);
-    const forkPallet = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.14, 0.95), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
-    forkPallet.position.set(1.55, 0.35, 0);
-    forkGrp.add(forkPallet);
-    const forkBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.78, 0.85), new THREE.MeshStandardMaterial({ color: 0xd4a373 }));
-    forkBox.position.set(1.55, 0.82, 0);
-    forkBox.castShadow = true;
-    forkGrp.add(forkBox);
-    forkGrp.position.set(Math.min(L * 0.35, 12), 0, Math.min(W * 0.56, 14));
-    forkGrp.rotation.y = -0.35;
-    scene.add(forkGrp);
 }
 
 function buildWarehouseScene(data) {
     if (!scene) return;
+    disposeGroup(scene);
     while (scene.children.length > 0) scene.remove(scene.children[0]);
     rackGroups = {};
+    rackStatusBars = {};
+    rackPositionMarkers = {};
     rackMetaMap = {};
     selectionOutline = null;
 
-    // Re-add lights
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.68));
     scene.add(new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.45));
     const sun = new THREE.DirectionalLight(0xfffbeb, 0.9);
-    sun.position.set(28, 38, 26);
+    sun.position.set(30, 42, 28);
     sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const dims = (data && data.dimensions) ? data.dimensions : { length_m: 40, width_m: 26, height_m: 10 };
-    const L = parseFloat(dims.length_m) || 40;
-    const W = parseFloat(dims.width_m) || 26;
-    const H = parseFloat(dims.height_m) || 10;
-
-    buildEnvironment(L, W, H);
+    const dims = (data && data.dimensions) ? data.dimensions : { length_m: 60, width_m: 40, height_m: 12 };
+    const L = parseFloat(dims.length_m) || 60;
+    const W = parseFloat(dims.width_m) || 40;
+    const H = parseFloat(dims.height_m) || 12;
 
     const objectsRaw = (data && data.objects) ? data.objects : [];
     const objects = Array.isArray(objectsRaw) ? objectsRaw : Object.values(objectsRaw);
     const racksRaw = (data && data.racks) ? data.racks : [];
     const racks = Array.isArray(racksRaw) ? racksRaw : Object.values(racksRaw);
-    const rackById = {};
-    racks.forEach(r => { rackById[r.id] = r; });
+
+    buildEnvironment(L, W, H, objects);
 
     const objByRackId = {};
-    objects.forEach(o => {
-        if (o.object_type === 'rack' && o.ref_id) objByRackId[o.ref_id] = o;
-    });
+    objects.forEach(o => { if (o.object_type === 'rack' && o.ref_id) objByRackId[o.ref_id] = o; });
 
-    const uprightMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.35 });
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 });
-    const palletMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
-    const boxMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.75 });
+    const uprightMat = getSharedMat('upright', () => new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.35 }));
+    const beamMat = getSharedMat('beam', () => new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 }));
+    const palletMat = getSharedMat('pallet', () => new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
+    const boxMat = getSharedMat('box', () => new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.78 }));
 
     racks.forEach((rack, idx) => {
         const obj = objByRackId[rack.id];
@@ -848,12 +712,11 @@ function buildWarehouseScene(data) {
         grp.rotation.y = rotY;
         grp.userData.rackId = rack.id;
 
-        const levels = Math.max(2, parseInt(rack.levels_count || 4, 10));
+        const levels = Math.max(2, parseInt(rack.levels_count || 3, 10));
         const bays = Math.max(1, parseInt(rack.bays_count || 2, 10));
         const levelH = h / levels;
         const bayW = w / bays;
 
-        // Uprights (blue steel)
         for (let b = 0; b <= bays; b++) {
             const ux = -w / 2 + b * bayW;
             [-d / 2 + 0.05, d / 2 - 0.05].forEach(uz => {
@@ -864,77 +727,94 @@ function buildWarehouseScene(data) {
             });
         }
 
-        // Horizontal beams (orange steel) + pallets & boxes for occupied positions
-        const positions = rack.positions || [];
-        const ov = overlayData[rack.id] || {};
-        const statusColorHex = STATUS_COLORS[ov.status] || (positions.some(p => parseFloat(p.qty_sum || 0) > 0) ? STATUS_COLORS.occupied : STATUS_COLORS.empty);
-
         for (let lv = 0; lv < levels; lv++) {
             const ly = lv * levelH + 0.18;
             [-d / 2 + 0.05, d / 2 - 0.05].forEach(bz => {
-                const beam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, 0.07), beamMat);
+                const beam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.07), beamMat);
                 beam.position.set(0, ly, bz);
                 grp.add(beam);
             });
         }
 
-        // Place pallets/cartons on positions that have stock
+        const positions = rack.positions || [];
         let occupiedCount = 0;
+        const markers = [];
         positions.forEach((pos, pIdx) => {
             const qty = parseFloat(pos.qty_sum || 0);
-            if (qty <= 0) return;
-            occupiedCount++;
-            const bayIdx = pIdx % bays;
-            const lvIdx = Math.min(levels - 1, Math.floor(pIdx / bays) % levels);
-            const cx = -w / 2 + (bayIdx + 0.5) * bayW;
-            const cy = lvIdx * levelH + 0.25;
+            const bayIdx = (pos.bay_no ? pos.bay_no - 1 : pIdx % bays);
+            const lvIdx = Math.min(levels - 1, Math.max(0, (pos.level_no ? pos.level_no - 1 : Math.floor(pIdx / bays) % levels)));
+            const cx = -w / 2 + (Math.min(bays - 1, Math.max(0, bayIdx)) + 0.5) * bayW;
+            const cy = lvIdx * levelH + 0.24;
             const pW = Math.min(bayW * 0.78, 1.15);
             const pD = d * 0.78;
 
-            const pallet = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.12, pD), palletMat);
-            pallet.position.set(cx, cy + 0.06, 0);
-            grp.add(pallet);
+            const isBlocked = String(pos.position_status || '').toLowerCase() === 'blocked';
+            const isReserved = String(pos.occupancy_status || '').toLowerCase() === 'reserved';
+            const posColor = isBlocked ? COLOR_HEX.red : (isReserved ? COLOR_HEX.yellow : (qty > 0 ? COLOR_HEX.blue : COLOR_HEX.green));
 
-            const boxH = Math.min(levelH * 0.62, 0.72);
-            const carton = new THREE.Mesh(new THREE.BoxGeometry(pW * 0.9, boxH, pD * 0.88), boxMat);
-            carton.position.set(cx, cy + 0.12 + boxH / 2, 0);
-            carton.castShadow = true;
-            grp.add(carton);
+            // Position-level status marker strip (visible in Position Status mode)
+            const strip = new THREE.Mesh(
+                new THREE.BoxGeometry(pW * 0.86, 0.08, 0.08),
+                new THREE.MeshBasicMaterial({ color: posColor })
+            );
+            strip.position.set(cx, cy, d / 2);
+            strip.visible = (document.getElementById('statusModeSelect').value === 'position');
+            grp.add(strip);
+            markers.push(strip);
+
+            if (qty > 0) {
+                occupiedCount++;
+                const pallet = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.11, pD), palletMat);
+                pallet.position.set(cx, cy + 0.06, 0);
+                grp.add(pallet);
+                const boxH = Math.min(levelH * 0.62, 0.72);
+                const carton = new THREE.Mesh(new THREE.BoxGeometry(pW * 0.88, boxH, pD * 0.86), boxMat);
+                carton.position.set(cx, cy + 0.11 + boxH / 2, 0);
+                carton.castShadow = true;
+                grp.add(carton);
+            }
         });
 
-        // Status indicator bar at top front beam
         const statusBar = new THREE.Mesh(
-            new THREE.BoxGeometry(w * 0.92, 0.08, 0.08),
-            new THREE.MeshBasicMaterial({ color: statusColorHex })
+            new THREE.BoxGeometry(w * 0.94, 0.1, 0.1),
+            new THREE.MeshBasicMaterial({ color: COLOR_HEX.green })
         );
-        statusBar.position.set(0, h + 0.06, d / 2);
+        statusBar.position.set(0, h + 0.07, d / 2);
         grp.add(statusBar);
 
-        // Floating Rack Label Sprite
         const label = makeRackLabelSprite(rack.rack_code || ('R-' + rack.id));
         label.position.set(0, h + 0.65, 0);
         grp.add(label);
 
         scene.add(grp);
         rackGroups[rack.id] = grp;
-        rackMetaMap[rack.id] = {
-            rack,
-            width: w,
-            height: h,
-            depth: d,
-            totalPos: positions.length,
-            occupiedPos: occupiedCount
-        };
+        rackStatusBars[rack.id] = statusBar;
+        rackPositionMarkers[rack.id] = markers;
+        rackMetaMap[rack.id] = { rack, width: w, height: h, depth: d, totalPos: positions.length, occupiedPos: occupiedCount };
     });
 
-    setCameraPreset(document.getElementById('preset3dSelect').value || 'iso');
+    applyLayerColors();
+    setCameraPreset(document.getElementById('preset3dSelect').value || 'iso', true);
 
-    // Only open details when a user explicitly clicks or searches a rack
     if (selectedRackId && rackGroups[selectedRackId]) {
-        selectRack(selectedRackId);
+        selectRack(selectedRackId, false);
     } else {
         clearRackSelection();
     }
+}
+
+// Non-destructive layer & mode update (NO scene rebuild!)
+function applyLayerColors() {
+    const mode = document.getElementById('statusModeSelect').value;
+    const layerSel = document.getElementById('layer3dSelect');
+    document.getElementById('activeLayerLabel').textContent = layerSel.options[layerSel.selectedIndex].text;
+
+    Object.keys(rackStatusBars).forEach(rid => {
+        const res = resolveOverlayColor(rid);
+        rackStatusBars[rid].material.color.setHex(res.hex);
+        rackStatusBars[rid].visible = (mode === 'rack');
+        (rackPositionMarkers[rid] || []).forEach(m => { m.visible = (mode === 'position'); });
+    });
 }
 
 function updateCalloutPosition() {
@@ -945,172 +825,204 @@ function updateCalloutPosition() {
     }
     const grp = rackGroups[selectedRackId];
     const meta = rackMetaMap[selectedRackId];
-    const worldPos = new THREE.Vector3(grp.position.x, (meta ? meta.height : 4.5) + 0.4, grp.position.z);
-    worldPos.project(camera);
-    if (worldPos.z > 1) {
-        callout.style.display = 'none';
-        return;
-    }
+    const wp = new THREE.Vector3(grp.position.x, (meta ? meta.height : 4.5) + 0.4, grp.position.z);
+    wp.project(camera);
+    if (wp.z > 1) { callout.style.display = 'none'; return; }
     const container = document.getElementById('wims3dContainer');
-    const panelOpen = document.getElementById('rack3dPanel')?.classList.contains('is-open');
-    const maxRight = Math.max(120, container.clientWidth - (panelOpen ? 380 : 95));
-    const sx = Math.max(95, Math.min(maxRight, (worldPos.x * 0.5 + 0.5) * container.clientWidth));
-    const sy = Math.max(65, Math.min(container.clientHeight - 60, (-worldPos.y * 0.5 + 0.5) * container.clientHeight));
-    callout.style.left = sx + 'px';
-    callout.style.top = sy + 'px';
+    const panelOpen = document.getElementById('rack3dPanel').classList.contains('is-open');
+    const maxRight = Math.max(140, container.clientWidth - (panelOpen ? 420 : 100));
+    callout.style.left = Math.max(100, Math.min(maxRight, (wp.x * 0.5 + 0.5) * container.clientWidth)) + 'px';
+    callout.style.top = Math.max(70, Math.min(container.clientHeight - 60, (-wp.y * 0.5 + 0.5) * container.clientHeight)) + 'px';
     callout.style.display = 'block';
 }
 
 function clearRackSelection() {
     selectedRackId = null;
-    if (selectionOutline && scene) {
-        scene.remove(selectionOutline);
-        selectionOutline = null;
-    }
+    selectedRackPayload = null;
+    if (selectionOutline && scene) { scene.remove(selectionOutline); selectionOutline = null; }
     document.getElementById('wims3dCallout').style.display = 'none';
-    const panelEl = document.getElementById('rack3dPanel');
-    if (panelEl) panelEl.classList.remove('is-open');
+    document.getElementById('rack3dPanel').classList.remove('is-open');
 }
 
-async function selectRack(rackId) {
+async function selectRack(rackId, focusCam = false) {
     selectedRackId = rackId;
     const grp = rackGroups[rackId];
     const meta = rackMetaMap[rackId];
-
-    if (selectionOutline && scene) {
-        scene.remove(selectionOutline);
-        selectionOutline = null;
-    }
+    if (selectionOutline && scene) { scene.remove(selectionOutline); selectionOutline = null; }
     if (grp && meta) {
-        const boxGeo = new THREE.BoxGeometry(meta.width + 0.25, meta.height + 0.25, meta.depth + 0.25);
-        const edges = new THREE.EdgesGeometry(boxGeo);
-        selectionOutline = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x06b6d4, linewidth: 2 }));
+        const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(meta.width + 0.25, meta.height + 0.25, meta.depth + 0.25));
+        selectionOutline = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x06b6d4 }));
         selectionOutline.position.set(grp.position.x, meta.height / 2, grp.position.z);
         selectionOutline.rotation.y = grp.rotation.y;
         scene.add(selectionOutline);
     }
+    if (focusCam) focusCameraOnRack(rackId);
 
-    const panelEl = document.getElementById('rack3dPanel');
-    if (panelEl) panelEl.classList.add('is-open');
-    const panel = document.getElementById('rack3dDetailBody');
-    panel.innerHTML = '<div class="text-muted text-center py-4">Loading rack details...</div>';
+    document.getElementById('rack3dPanel').classList.add('is-open');
+    document.getElementById('rack3dDetailBody').innerHTML = '<div class="text-muted text-center py-5">Loading rack data...</div>';
 
     try {
         const res = await fetch(rackElevBase + rackId + '/elevation');
         const rJson = await res.json();
-        const json = rJson.data || rJson;
-        const r = json.rack || {};
-        const positions = json.positions || [];
+        selectedRackPayload = rJson.data || rJson;
+        const r = selectedRackPayload.rack || {};
+        const sum = selectedRackPayload.summary || {};
 
-        const totalPos = positions.length;
-        const occPos = positions.filter(p => parseFloat(p.qty_sum || 0) > 0).length;
-        const occPct = totalPos > 0 ? Math.round((occPos / totalPos) * 100) : 0;
-
+        document.getElementById('panelRackTitle').textContent = 'Rack ' + (r.rack_code || rackId);
+        document.getElementById('panelRackSub').textContent = `${r.zone_name || 'Zone'} › ${r.aisle_code || 'Aisle'} › ${r.rack_code || rackId}`;
         document.getElementById('calloutTitle').textContent = 'Rack ' + (r.rack_code || rackId);
-        document.getElementById('calloutSub').textContent = 'Occupancy: ' + occPct + '% (' + occPos + '/' + totalPos + ' pos)';
+        document.getElementById('calloutSub').textContent = `Occupancy: ${sum.occupancy_pct ?? 0}% (${sum.occupied_positions ?? 0}/${sum.total_positions ?? 0} pos)`;
         updateCalloutPosition();
 
-        // Find first occupied item for Current Stock summary
-        let firstItem = null;
-        let firstPos = null;
-        for (const p of positions) {
-            if (p.items && p.items.length > 0) {
-                firstItem = p.items[0];
-                firstPos = p;
-                break;
-            }
-        }
+        document.getElementById('rack3dPanelFooter').innerHTML = `
+            <a href="${baseUrl}/wims/inventory?search=${encodeURIComponent(r.rack_code || '')}" class="btn btn-xs btn-light-primary"><i class="bi bi-box-seam me-1"></i>Inventory</a>
+            <a href="${baseUrl}/wims/locations?search=${encodeURIComponent(r.rack_code || '')}" class="btn btn-xs btn-primary"><i class="bi bi-qr-code-scan me-1"></i>Scan QR</a>
+            <a href="${baseUrl}/wims/safety/inspections?rack_id=${rackId}" class="btn btn-xs btn-light-warning"><i class="bi bi-shield-check me-1"></i>Inspect</a>
+            <a href="${baseUrl}/wims/visual/editor?warehouse_id=${whId}" class="btn btn-xs btn-light-dark ms-auto"><i class="bi bi-sliders me-1"></i>Edit</a>
+        `;
+        switchRackTab(activeTab);
+    } catch (err) {
+        document.getElementById('rack3dDetailBody').innerHTML = '<div class="alert alert-danger mb-0">Failed to load rack details.</div>';
+    }
+}
 
-        const rDash = 2 * Math.PI * 26;
+function switchRackTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('#rack3dTabs .wims3d-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    const body = document.getElementById('rack3dDetailBody');
+    if (!selectedRackPayload) return;
+    const r = selectedRackPayload.rack || {};
+    const positions = selectedRackPayload.positions || [];
+    const sum = selectedRackPayload.summary || {};
+    const safety = selectedRackPayload.safety || { inspections: [], damages: [] };
+    const movements = selectedRackPayload.movements || [];
+
+    if (tab === 'overview') {
+        const occPct = Math.round(sum.occupancy_pct || 0);
+        const rDash = 2 * Math.PI * 24;
         const rOffset = rDash * (1 - occPct / 100);
-
-        let html = `
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width:54px;height:54px;font-size:24px;">
-                    <i class="bi bi-grid-3x3-gap-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bolder fs-5 text-dark">Rack ${escapeHtml(r.rack_code || String(rackId))}</div>
-                    <div class="text-muted fs-8">${escapeHtml(r.rack_type_name || 'Selective Rack')} &middot; <span class="badge badge-light-primary">${escapeHtml(r.inspection_status || 'valid')}</span></div>
-                </div>
-            </div>
-
-            <div class="border-top border-bottom py-2">
-                <div class="wims3d-kv"><span class="k">Zone</span><span class="v">${escapeHtml(r.zone_name || 'Main Zone')}</span></div>
-                <div class="wims3d-kv"><span class="k">Aisle</span><span class="v">${escapeHtml(r.aisle_name || 'Aisle 1')}</span></div>
-                <div class="wims3d-kv"><span class="k">Levels / Bays</span><span class="v">${r.levels_count || 0} Levels &middot; ${r.bays_count || 0} Bays</span></div>
-                <div class="wims3d-kv"><span class="k">Max Load</span><span class="v">${r.max_load_kg || 0} kg</span></div>
-            </div>
-
+        body.innerHTML = `
             <div class="wims3d-occ-card">
-                <svg width="64" height="64" viewBox="0 0 64 64">
-                    <circle cx="32" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="7"/>
-                    <circle cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="7"
+                <svg width="58" height="58" viewBox="0 0 58 58">
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+                    <circle cx="29" cy="29" r="24" fill="none" stroke="#10b981" stroke-width="6"
                         stroke-dasharray="${rDash.toFixed(1)}" stroke-dashoffset="${rOffset.toFixed(1)}"
-                        stroke-linecap="round" transform="rotate(-90 32 32)"/>
-                    <text x="32" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${occPct}%</text>
+                        stroke-linecap="round" transform="rotate(-90 29 29)"/>
+                    <text x="29" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${occPct}%</text>
                 </svg>
                 <div class="flex-grow-1">
                     <div class="text-muted fs-8">Occupancy</div>
                     <div class="fw-bolder fs-4 text-dark">${occPct}%</div>
-                    <div class="progress h-6px mt-1">
-                        <div class="progress-bar bg-success" style="width:${occPct}%"></div>
-                    </div>
+                    <div class="progress h-6px mt-1"><div class="progress-bar bg-success" style="width:${occPct}%"></div></div>
                 </div>
             </div>
-
-            <div class="wims3d-stock-card" id="selectedPosStockCard">
-                <div class="fw-bold fs-7 text-dark mb-2"><i class="bi bi-box-seam text-warning me-1"></i> Current Stock</div>
-                ${firstItem ? `
-                    <div class="wims3d-kv"><span class="k">Location</span><span class="v">${escapeHtml(firstPos.location_code || '')}</span></div>
-                    <div class="wims3d-kv"><span class="k">SKU</span><span class="v">${escapeHtml(firstItem.sku || '-')}</span></div>
-                    <div class="wims3d-kv"><span class="k">Product</span><span class="v">${escapeHtml(firstItem.product_name || '-')}</span></div>
-                    <div class="wims3d-kv"><span class="k">Qty</span><span class="v">${parseFloat(firstItem.qty_on_hand || 0)}</span></div>
-                    <div class="wims3d-kv"><span class="k">Weight</span><span class="v">${parseFloat(firstPos.used_weight_kg || 0).toFixed(1)} kg</span></div>
-                    <div class="wims3d-kv"><span class="k">Expiry</span><span class="v">${escapeHtml(firstItem.expiry_date || 'N/A')} <span class="badge bg-success ms-1">OK</span></span></div>
-                ` : '<div class="text-muted fs-8">No active stock stored in this rack.</div>'}
+            <div class="border rounded-3 p-2 bg-light">
+                <div class="wims3d-kv"><span class="k">Rack Type</span><span class="v">${escapeHtml(r.rack_type_name || r.rack_type || 'Selective')}</span></div>
+                <div class="wims3d-kv"><span class="k">Zone / Aisle</span><span class="v">${escapeHtml(r.zone_name || '-')} / ${escapeHtml(r.aisle_code || '-')}</span></div>
+                <div class="wims3d-kv"><span class="k">Bays × Levels</span><span class="v">${r.bays_count || 0} Bays × ${r.levels_count || 0} Levels</span></div>
+                <div class="wims3d-kv"><span class="k">Safety Status</span><span class="v"><span class="badge ${r.inspection_status === 'blocked' ? 'bg-danger' : 'bg-success'}">${escapeHtml(r.inspection_status || 'valid')}</span></span></div>
+                <div class="wims3d-kv"><span class="k">Load</span><span class="v">${(sum.used_weight_kg || 0).toFixed(1)} / ${(sum.max_load_kg || 0).toFixed(0)} kg</span></div>
             </div>
-
-            <div>
-                <div class="fw-bold fs-8 text-muted mb-2">POSITIONS (${positions.length})</div>
-                <div class="d-flex flex-column gap-1" style="max-height:130px;overflow-y:auto;">
-                    ${positions.map(p => {
-                        const q = parseFloat(p.qty_sum || 0);
-                        return `<button type="button" class="wims3d-pos-btn" onclick='showPosInPanel(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
-                            <span class="fw-semibold">${escapeHtml(p.location_code || ('P-' + p.id))}</span>
-                            <span class="badge ${q > 0 ? 'bg-primary' : 'bg-light text-dark'}">${q > 0 ? q + ' qty' : 'Empty'}</span>
-                        </button>`;
-                    }).join('')}
-                </div>
-            </div>
-
-            <div class="mt-auto pt-1 d-flex gap-2">
-                <a href="${baseUrl}/wims/locations?search=${encodeURIComponent(r.rack_code || '')}" class="btn btn-primary w-100 fw-semibold">
-                    <i class="bi bi-qr-code-scan me-1"></i> Scan QR / Positions
-                </a>
+            <div class="row g-2 text-center">
+                <div class="col-3"><div class="border rounded p-2"><div class="fw-bold text-primary">${sum.occupied_positions ?? 0}</div><div class="text-muted" style="font-size:10px;">Occupied</div></div></div>
+                <div class="col-3"><div class="border rounded p-2"><div class="fw-bold text-success">${sum.available_positions ?? 0}</div><div class="text-muted" style="font-size:10px;">Empty</div></div></div>
+                <div class="col-3"><div class="border rounded p-2"><div class="fw-bold text-warning">${sum.reserved_positions ?? 0}</div><div class="text-muted" style="font-size:10px;">Reserved</div></div></div>
+                <div class="col-3"><div class="border rounded p-2"><div class="fw-bold text-danger">${sum.blocked_positions ?? 0}</div><div class="text-muted" style="font-size:10px;">Blocked</div></div></div>
             </div>
         `;
-        panel.innerHTML = html;
-    } catch (err) {
-        panel.innerHTML = '<div class="alert alert-danger">Failed to load rack details.</div>';
+    } else if (tab === 'elevation') {
+        const levels = {};
+        positions.forEach(p => { levels[p.level_no] = levels[p.level_no] || []; levels[p.level_no].push(p); });
+        let html = '';
+        Object.keys(levels).sort((a, b) => b - a).forEach(lv => {
+            const cols = Math.min(3, levels[lv].length);
+            html += `<div class="wims3d-elev-level"><div class="fw-bold fs-8 text-dark mb-1">Level L${String(lv).padStart(2, '0')}</div>
+                <div class="wims3d-elev-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));">`;
+            levels[lv].forEach(p => {
+                const q = parseFloat(p.qty_sum || 0);
+                const blk = String(p.position_status || '').toLowerCase() === 'blocked';
+                const rsv = String(p.occupancy_status || '').toLowerCase() === 'reserved';
+                const cls = blk ? 'blocked' : (rsv ? 'reserved' : (q > 0 ? 'occupied' : ''));
+                html += `<button type="button" class="wims3d-pos-cell ${cls}" onclick='showPosInElevatedCard(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+                    <div class="fw-bold">B${p.bay_no}-P${p.position_no}</div>
+                    <div class="text-muted">${blk ? 'Blocked' : (q > 0 ? q + ' qty' : 'Empty')}</div>
+                </button>`;
+            });
+            html += '</div></div>';
+        });
+        html += `<div id="elevPosDetail" class="border rounded-3 p-2 bg-light fs-8 text-muted">Click any position cell above to view exact SKU, batch, expiry &amp; weight.</div>`;
+        body.innerHTML = html;
+    } else if (tab === 'inventory') {
+        const rows = [];
+        positions.forEach(p => (p.items || []).forEach(it => rows.push({ pos: p.location_code, it })));
+        body.innerHTML = rows.length === 0
+            ? '<div class="text-muted text-center py-4 fs-8">No active inventory stored in this rack.</div>'
+            : rows.map(({ pos, it }) => `
+                <div class="border rounded-3 p-2 bg-light">
+                    <div class="fw-bold fs-8 text-primary mb-1">${escapeHtml(it.sku || '-')} &middot; ${escapeHtml(it.product_name || '-')}</div>
+                    <div class="wims3d-kv"><span class="k">Location</span><span class="v">${escapeHtml(pos)}</span></div>
+                    <div class="wims3d-kv"><span class="k">Qty</span><span class="v">${parseFloat(it.qty_on_hand || 0)} ${escapeHtml(it.uom || '')}</span></div>
+                    <div class="wims3d-kv"><span class="k">Batch / Expiry</span><span class="v">${escapeHtml(it.batch_no || '-')} / ${escapeHtml(it.expiry_date || 'N/A')}</span></div>
+                </div>`).join('');
+    } else if (tab === 'capacity') {
+        const wtPct = sum.max_load_kg > 0 ? Math.min(100, Math.round((sum.used_weight_kg / sum.max_load_kg) * 100)) : 0;
+        body.innerHTML = `
+            <div class="border rounded-3 p-3 bg-light">
+                <div class="wims3d-kv"><span class="k">Max Load Limit</span><span class="v">${(sum.max_load_kg || 0).toFixed(2)} kg</span></div>
+                <div class="wims3d-kv"><span class="k">Current Load</span><span class="v">${(sum.used_weight_kg || 0).toFixed(2)} kg</span></div>
+                <div class="progress h-8px my-2"><div class="progress-bar ${wtPct > 90 ? 'bg-danger' : 'bg-primary'}" style="width:${wtPct}%"></div></div>
+                <div class="text-end fs-8 fw-bold">${wtPct}% weight utilization</div>
+            </div>
+            <div class="border rounded-3 p-3">
+                <div class="wims3d-kv"><span class="k">Total Positions</span><span class="v">${sum.total_positions ?? 0}</span></div>
+                <div class="wims3d-kv"><span class="k">Occupied</span><span class="v">${sum.occupied_positions ?? 0}</span></div>
+                <div class="wims3d-kv"><span class="k">Available</span><span class="v">${sum.available_positions ?? 0}</span></div>
+                <div class="wims3d-kv"><span class="k">Reserved</span><span class="v">${sum.reserved_positions ?? 0}</span></div>
+                <div class="wims3d-kv"><span class="k">Blocked</span><span class="v">${sum.blocked_positions ?? 0}</span></div>
+            </div>`;
+    } else if (tab === 'safety') {
+        const ins = safety.inspections || [];
+        const dmg = safety.damages || [];
+        body.innerHTML = `
+            <div class="border rounded-3 p-2 bg-light">
+                <div class="wims3d-kv"><span class="k">Inspection Status</span><span class="v"><span class="badge ${r.inspection_status === 'blocked' ? 'bg-danger' : 'bg-success'}">${escapeHtml(r.inspection_status || 'valid')}</span></span></div>
+                <div class="wims3d-kv"><span class="k">Last Inspection</span><span class="v">${escapeHtml(r.last_inspection_date || 'N/A')}</span></div>
+                <div class="wims3d-kv"><span class="k">Next Due</span><span class="v">${escapeHtml(r.next_inspection_date || 'N/A')}</span></div>
+            </div>
+            <div class="fw-bold fs-8 text-dark">Recent Inspections (${ins.length})</div>
+            ${ins.length ? ins.map(i => `<div class="border rounded p-2 fs-8">${escapeHtml(i.inspection_date || i.created_at || '')} &middot; <strong>${escapeHtml(i.status || 'completed')}</strong></div>`).join('') : '<div class="text-muted fs-8">No inspections logged.</div>'}
+            <div class="fw-bold fs-8 text-dark mt-2">Damage Reports (${dmg.length})</div>
+            ${dmg.length ? dmg.map(d => `<div class="border border-danger border-opacity-25 rounded p-2 fs-8"><strong>${escapeHtml(d.severity || 'Medium')}</strong> &middot; ${escapeHtml(d.description || d.category || '')}</div>`).join('') : '<div class="text-muted fs-8">No damage reports.</div>'}
+        `;
+    } else if (tab === 'movements') {
+        body.innerHTML = movements.length === 0
+            ? '<div class="text-muted text-center py-4 fs-8">No recent stock movements for this rack.</div>'
+            : movements.map(m => `
+                <div class="border rounded-3 p-2 bg-light fs-8">
+                    <div class="d-flex justify-content-between"><strong>${escapeHtml(m.txn_type || 'TXN')}</strong><span class="text-muted">${escapeHtml((m.created_at || '').slice(0, 16))}</span></div>
+                    <div>${escapeHtml(m.sku || '-')} &middot; Qty: <strong>${parseFloat(m.qty || 0)}</strong></div>
+                    <div class="text-muted">Ref: ${escapeHtml(m.reference_no || '-')}</div>
+                </div>`).join('');
     }
 }
 
-function showPosInPanel(p) {
-    const card = document.getElementById('selectedPosStockCard');
-    if (!card) return;
+window.showPosInElevatedCard = function(p) {
+    const el = document.getElementById('elevPosDetail');
+    if (!el) return;
     const item = (p.items && p.items.length > 0) ? p.items[0] : null;
-    card.innerHTML = `
-        <div class="fw-bold fs-7 text-dark mb-2"><i class="bi bi-geo-alt text-primary me-1"></i> Position ${escapeHtml(p.location_code || '')}</div>
+    el.innerHTML = `
+        <div class="fw-bold text-dark mb-1"><i class="bi bi-geo-alt text-primary me-1"></i>${escapeHtml(p.location_code || '')}</div>
         ${item ? `
             <div class="wims3d-kv"><span class="k">SKU</span><span class="v">${escapeHtml(item.sku || '-')}</span></div>
             <div class="wims3d-kv"><span class="k">Product</span><span class="v">${escapeHtml(item.product_name || '-')}</span></div>
             <div class="wims3d-kv"><span class="k">Qty</span><span class="v">${parseFloat(item.qty_on_hand || 0)}</span></div>
             <div class="wims3d-kv"><span class="k">Weight</span><span class="v">${parseFloat(p.used_weight_kg || 0).toFixed(1)} kg</span></div>
-            <div class="wims3d-kv"><span class="k">Occupancy</span><span class="v">${p.occupancy_pct || 0}%</span></div>
-        ` : `<div class="text-muted fs-8">Empty position &middot; Status: ${escapeHtml(p.occupancy_status || 'available')}</div>`}
+            <div class="wims3d-kv"><span class="k">Batch / Expiry</span><span class="v">${escapeHtml(item.batch_no || '-')} / ${escapeHtml(item.expiry_date || 'N/A')}</span></div>
+        ` : `<div>Empty position &middot; Status: <strong>${escapeHtml(p.occupancy_status || 'available')}</strong></div>`}
     `;
-}
+};
 
 function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
@@ -1118,9 +1030,18 @@ function escapeHtml(str) {
 
 function animate() {
     requestAnimationFrame(animate);
-    if (renderer && scene && camera) {
-        renderer.render(scene, camera);
+    if (desiredTarget && desiredSpherical) {
+        camTarget.lerp(desiredTarget, 0.14);
+        camSpherical.radius += (desiredSpherical.radius - camSpherical.radius) * 0.14;
+        camSpherical.theta += (desiredSpherical.theta - camSpherical.theta) * 0.14;
+        camSpherical.phi += (desiredSpherical.phi - camSpherical.phi) * 0.14;
+        updateCameraPosition();
+        if (camTarget.distanceTo(desiredTarget) < 0.05 && Math.abs(camSpherical.radius - desiredSpherical.radius) < 0.08) {
+            desiredTarget = null;
+            desiredSpherical = null;
+        }
     }
+    if (renderer && scene && camera) renderer.render(scene, camera);
 }
 
 async function load3dScene(forceRefresh = false) {
@@ -1129,17 +1050,21 @@ async function load3dScene(forceRefresh = false) {
         buildWarehouseScene(sceneData);
         return;
     }
+    if (!forceRefresh && sceneData) {
+        // Non-destructive overlay-only fetch when switching layers!
+        const oRes = await fetch(overlayBase + '?layer=' + encodeURIComponent(layer));
+        const oJson = await oRes.json();
+        overlayData = (oJson.data || oJson).items || {};
+        applyLayerColors();
+        return;
+    }
     const [sRes, oRes] = await Promise.all([
         fetch(sceneUrl),
         fetch(overlayBase + '?layer=' + encodeURIComponent(layer))
     ]);
-    const [sJson, oJson] = await Promise.all([
-        sRes.json(),
-        oRes.json()
-    ]);
+    const [sJson, oJson] = await Promise.all([sRes.json(), oRes.json()]);
     sceneData = sJson.data || sJson;
-    const oPayload = oJson.data || oJson;
-    overlayData = oPayload.items || {};
+    overlayData = (oJson.data || oJson).items || {};
     buildWarehouseScene(sceneData);
 }
 
@@ -1149,30 +1074,49 @@ function toggle3dFullscreen() {
     else document.exitFullscreen?.();
 }
 
-async function runFlyToSearch() {
+async function runSmartSearch() {
     const q = document.getElementById('search3dInput').value.trim();
-    if (!q) return;
+    const resBox = document.getElementById('search3dResults');
+    const rstBtn = document.getElementById('resetSearch3dBtn');
+    if (!q) { resBox.style.display = 'none'; rstBtn.classList.add('d-none'); return; }
+    rstBtn.classList.remove('d-none');
     const res = await fetch(searchUrl + '?q=' + encodeURIComponent(q));
     const sData = await res.json();
-    const data = sData.data || sData;
-    const first = (data.results || [])[0];
-    if (first && first.rack_id && rackGroups[first.rack_id]) {
-        const grp = rackGroups[first.rack_id];
-        camTarget.set(grp.position.x, 2, grp.position.z);
-        camSpherical.radius = 16;
-        updateCameraPosition();
-        selectRack(first.rack_id);
+    const rawItems = sData.data || sData;
+    const items = Array.isArray(rawItems) ? rawItems : (rawItems.results || []);
+    if (items.length === 0) {
+        resBox.innerHTML = '<div class="p-3 text-muted fs-8 text-center">No matching racks, locations, or SKUs.</div>';
+    } else {
+        resBox.innerHTML = items.map(it => `
+            <button type="button" class="wims3d-search-item" onclick='pickSearchResult(${JSON.stringify(it).replace(/'/g, "&#39;")})'>
+                <div class="fw-bold text-primary">${escapeHtml(it.rack_code || '')} &middot; ${escapeHtml(it.location_code || '')}</div>
+                <div class="text-muted">${escapeHtml(it.zone_name || '')}${it.sku ? ' · SKU: ' + escapeHtml(it.sku) : ''}</div>
+            </button>`).join('');
     }
+    resBox.style.display = 'block';
 }
 
-document.getElementById('layer3dSelect').addEventListener('change', () => load3dScene(true));
-document.getElementById('search3dBtn').addEventListener('click', runFlyToSearch);
-document.getElementById('search3dInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') runFlyToSearch();
-});
+window.pickSearchResult = function(it) {
+    document.getElementById('search3dResults').style.display = 'none';
+    if (it.rack_id && rackGroups[it.rack_id]) {
+        selectRack(it.rack_id, true);
+    }
+};
+
+function resetSmartSearch() {
+    document.getElementById('search3dInput').value = '';
+    document.getElementById('search3dResults').style.display = 'none';
+    document.getElementById('resetSearch3dBtn').classList.add('d-none');
+    clearRackSelection();
+    setCameraPreset('iso');
+}
+
+document.getElementById('layer3dSelect').addEventListener('change', () => load3dScene(false));
+document.getElementById('search3dBtn').addEventListener('click', runSmartSearch);
+document.getElementById('search3dInput').addEventListener('keydown', e => { if (e.key === 'Enter') runSmartSearch(); });
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (initThree()) load3dScene();
+    if (initThree()) load3dScene(false);
 });
 </script>
 <?= $this->endSection() ?>

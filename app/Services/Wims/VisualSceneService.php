@@ -143,8 +143,9 @@ final class VisualSceneService
     public function getRackElevation(int $companyId, int $rackId): array
     {
         $rack = $this->db->table('wims_racks r')
-            ->select('r.*, rt.name AS rack_type_name')
+            ->select('r.*, rt.name AS rack_type_name, z.zone_name, z.zone_code')
             ->join('wims_rack_types rt', 'rt.id = r.rack_type_id', 'left')
+            ->join('wims_zones z', 'z.id = r.zone_id', 'left')
             ->where('r.company_id', $companyId)
             ->where('r.id', $rackId)
             ->get()->getRowArray();
@@ -164,10 +165,14 @@ final class VisualSceneService
         $posIds = array_column($positions, 'id');
         $byPos  = [];
         if ($posIds !== [] && $this->db->tableExists('wims_inventory_balances')) {
-            $balances = $this->db->table('wims_inventory_balances b')
-                ->select('b.*, p.sku, p.product_name, p.uom, p.weight_kg, p.length_cm, p.width_cm, p.height_cm')
-                ->join('wims_products p', 'p.id = b.product_id', 'left')
-                ->whereIn('b.position_id', $posIds)
+            $hasBatches = $this->db->tableExists('wims_product_batches');
+            $qb = $this->db->table('wims_inventory_balances b')
+                ->select('b.*, p.sku, p.product_name, p.uom, p.weight_kg, p.length_cm, p.width_cm, p.height_cm' . ($hasBatches ? ', pb.batch_no, pb.expiry_date' : ''))
+                ->join('wims_products p', 'p.id = b.product_id', 'left');
+            if ($hasBatches) {
+                $qb->join('wims_product_batches pb', 'pb.id = b.batch_id', 'left');
+            }
+            $balances = $qb->whereIn('b.position_id', $posIds)
                 ->where('b.qty_on_hand >', 0)
                 ->get()->getResultArray();
 
@@ -176,6 +181,10 @@ final class VisualSceneService
             }
         }
 
+        $occCount = 0;
+        $resCount = 0;
+        $blkCount = 0;
+        $totalUsedWt = 0.0;
         foreach ($positions as &$pos) {
             $items          = $byPos[(int) $pos['id']] ?? [];
             $pos['items']   = $items;
@@ -188,17 +197,75 @@ final class VisualSceneService
                 $volUnit = ((float) ($it['length_cm'] ?? 0) * (float) ($it['width_cm'] ?? 0) * (float) ($it['height_cm'] ?? 0)) / 1000000.0;
                 $usedVol += $q * $volUnit;
             }
-            $maxWt  = (float) ($pos['max_weight_kg'] ?? 0);
             $maxVol = (float) ($pos['max_volume_cbm'] ?? 0);
             $pos['used_weight_kg']  = round($usedWt, 2);
             $pos['used_volume_cbm'] = round($usedVol, 4);
             $pos['occupancy_pct']   = $maxVol > 0 ? min(100, (int) round(($usedVol / $maxVol) * 100)) : ($pos['qty_sum'] > 0 ? 50 : 0);
+            $totalUsedWt += $usedWt;
+            $pStat = strtolower((string) ($pos['position_status'] ?? ''));
+            $oStat = strtolower((string) ($pos['occupancy_status'] ?? ''));
+            if ($pStat === 'blocked' || $oStat === 'blocked') {
+                $blkCount++;
+            } elseif ($oStat === 'reserved' || $pStat === 'reserved') {
+                $resCount++;
+            } elseif ($pos['qty_sum'] > 0 || $oStat === 'occupied') {
+                $occCount++;
+            }
         }
         unset($pos);
+
+        $totalPos = count($positions);
+        $safety = [
+            'inspections' => [],
+            'damages'     => [],
+        ];
+        if ($this->db->tableExists('wims_rack_inspections')) {
+            $safety['inspections'] = $this->db->table('wims_rack_inspections')
+                ->where('company_id', $companyId)
+                ->where('rack_id', $rackId)
+                ->orderBy('id', 'DESC')
+                ->limit(10)
+                ->get()->getResultArray();
+        }
+        if ($this->db->tableExists('wims_damage_reports')) {
+            $safety['damages'] = $this->db->table('wims_damage_reports')
+                ->where('company_id', $companyId)
+                ->where('rack_id', $rackId)
+                ->orderBy('id', 'DESC')
+                ->limit(10)
+                ->get()->getResultArray();
+        }
+
+        $movements = [];
+        if ($posIds !== [] && $this->db->tableExists('wims_stock_transactions')) {
+            $movements = $this->db->table('wims_stock_transactions t')
+                ->select('t.id, t.txn_type, t.qty, t.created_at, t.reference_no, p.sku, p.product_name')
+                ->join('wims_products p', 'p.id = t.product_id', 'left')
+                ->where('t.company_id', $companyId)
+                ->groupStart()
+                    ->whereIn('t.from_position_id', $posIds)
+                    ->orWhereIn('t.to_position_id', $posIds)
+                ->groupEnd()
+                ->orderBy('t.id', 'DESC')
+                ->limit(15)
+                ->get()->getResultArray();
+        }
 
         return [
             'rack'      => $rack,
             'positions' => $positions,
+            'summary'   => [
+                'total_positions'     => $totalPos,
+                'occupied_positions'  => $occCount,
+                'reserved_positions'  => $resCount,
+                'blocked_positions'   => $blkCount,
+                'available_positions' => max(0, $totalPos - $occCount - $resCount - $blkCount),
+                'used_weight_kg'      => round($totalUsedWt, 2),
+                'max_load_kg'         => (float) ($rack['max_load_kg'] ?? 0),
+                'occupancy_pct'       => $totalPos > 0 ? round(($occCount / $totalPos) * 100, 1) : 0.0,
+            ],
+            'safety'    => $safety,
+            'movements' => $movements,
         ];
     }
 
@@ -209,16 +276,33 @@ final class VisualSceneService
             return [];
         }
 
-        return $this->db->table('wims_positions p')
-            ->select('p.id AS position_id, p.location_code, p.rack_id, p.warehouse_id, r.rack_code')
+        $qb = $this->db->table('wims_positions p')
+            ->select('p.id AS position_id, p.location_code, p.rack_id, p.warehouse_id, r.rack_code, z.zone_name')
             ->join('wims_racks r', 'r.id = p.rack_id', 'left')
-            ->where('p.company_id', $companyId)
-            ->groupStart()
+            ->join('wims_zones z', 'z.id = p.zone_id', 'left')
+            ->where('p.company_id', $companyId);
+
+        $hasBal = $this->db->tableExists('wims_inventory_balances') && $this->db->tableExists('wims_products');
+        if ($hasBal) {
+            $qb->select('MAX(pr.sku) AS sku, MAX(pr.product_name) AS product_name')
+                ->join('wims_inventory_balances b', 'b.position_id = p.id AND b.qty_on_hand > 0', 'left')
+                ->join('wims_products pr', 'pr.id = b.product_id', 'left');
+        }
+
+        $qb->groupStart()
             ->like('p.location_code', $term)
+            ->orLike('p.barcode_value', $term)
             ->orLike('r.rack_code', $term)
-            ->groupEnd()
-            ->limit(25)
-            ->get()->getResultArray();
+            ->orLike('z.zone_name', $term);
+        if ($hasBal) {
+            $qb->orLike('pr.sku', $term)
+               ->orLike('pr.product_name', $term);
+        }
+        $qb->groupEnd()
+           ->groupBy('p.id')
+           ->limit(25);
+
+        return $qb->get()->getResultArray();
     }
 
     public function getWarehouseDimensionsMetres(int $companyId, int $warehouseId): array

@@ -47,9 +47,15 @@ class VisualWarehouse extends BaseController
     private function buildVisualViewData(BaseConnection $db, int $cid, int $whId, array $warehouses): array
     {
         $totalWarehouses = count($warehouses);
+        $totalZones = $db->tableExists('wims_zones')
+            ? (int) $db->table('wims_zones')->where('company_id', $cid)->countAllResults()
+            : 0;
         $totalRacks = (int) $db->table('wims_racks')
             ->where('company_id', $cid)
             ->countAllResults();
+        $totalBays = $db->tableExists('wims_bays')
+            ? (int) $db->table('wims_bays')->where('company_id', $cid)->countAllResults()
+            : 0;
 
         $stockRow = $db->table('wims_inventory_balances')
             ->select('COALESCE(SUM(qty_on_hand), 0) AS total_qty')
@@ -63,18 +69,29 @@ class VisualWarehouse extends BaseController
             ->whereIn('inspection_status', ['overdue', 'blocked', 'due_soon'])
             ->countAllResults();
 
+        $maintAlerts = (int) $db->table('wims_racks')
+            ->where('company_id', $cid)
+            ->whereIn('inspection_status', ['overdue', 'blocked'])
+            ->countAllResults();
+
         $posQuery = $db->table('wims_positions p')
-            ->select('COUNT(p.id) AS total_pos, SUM(CASE WHEN COALESCE(b.qty_sum, 0) > 0 THEN 1 ELSE 0 END) AS occupied_pos')
+            ->select("COUNT(p.id) AS total_pos,
+                SUM(CASE WHEN COALESCE(b.qty_sum, 0) > 0 THEN 1 ELSE 0 END) AS occupied_pos,
+                SUM(CASE WHEN LOWER(COALESCE(p.occupancy_status,'')) = 'reserved' THEN 1 ELSE 0 END) AS reserved_pos,
+                SUM(CASE WHEN LOWER(COALESCE(p.position_status,'')) = 'blocked' THEN 1 ELSE 0 END) AS blocked_pos")
             ->join('(SELECT position_id, SUM(qty_on_hand) AS qty_sum FROM wims_inventory_balances WHERE company_id = ' . $cid . ' GROUP BY position_id) b', 'b.position_id = p.id', 'left')
             ->where('p.company_id', $cid)
             ->where('p.status', 'active');
         if ($whId > 0) {
             $posQuery->where('p.warehouse_id', $whId);
         }
-        $posRow = $posQuery->get()->getRowArray();
-        $totalPos = (int) ($posRow['total_pos'] ?? 0);
-        $occupiedPos = (int) ($posRow['occupied_pos'] ?? 0);
-        $occPct = $totalPos > 0 ? round(($occupiedPos / $totalPos) * 100, 1) : 0.0;
+        $posRow       = $posQuery->get()->getRowArray();
+        $totalPos     = (int) ($posRow['total_pos'] ?? 0);
+        $occupiedPos  = (int) ($posRow['occupied_pos'] ?? 0);
+        $reservedPos  = (int) ($posRow['reserved_pos'] ?? 0);
+        $blockedPos   = (int) ($posRow['blocked_pos'] ?? 0);
+        $availablePos = max(0, $totalPos - $occupiedPos - $reservedPos - $blockedPos);
+        $occPct       = $totalPos > 0 ? round(($occupiedPos / $totalPos) * 100, 1) : 0.0;
 
         $initialScene = null;
         $initialOverlay = null;
@@ -91,11 +108,19 @@ class VisualWarehouse extends BaseController
 
         return [
             'kpis' => [
-                'warehouses' => $totalWarehouses,
-                'racks'      => $totalRacks,
-                'stock_qty'  => $totalStockItems,
-                'safety'     => $safetyAlerts,
-                'occ_pct'    => $occPct,
+                'warehouses'    => $totalWarehouses,
+                'zones'         => $totalZones,
+                'racks'         => $totalRacks,
+                'bays'          => $totalBays,
+                'positions'     => $totalPos,
+                'occupied_pos'  => $occupiedPos,
+                'available_pos' => $availablePos,
+                'reserved_pos'  => $reservedPos,
+                'blocked_pos'   => $blockedPos,
+                'stock_qty'     => $totalStockItems,
+                'safety'        => $safetyAlerts,
+                'maint_alerts'  => $maintAlerts,
+                'occ_pct'       => $occPct,
             ],
             'initialScene'   => $initialScene,
             'initialOverlay' => $initialOverlay,
