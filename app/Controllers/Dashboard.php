@@ -93,7 +93,7 @@ class Dashboard extends BaseController
         $aging_normal_sql = "SELECT audit.`normal_audit_id`,`audit_no`, `audit_name`, `region`, `category`, COUNT(audit_finding) openpoints 
                             FROM `alert_normal_audit` audit 
                             LEFT JOIN `alert_normal_audit_details` audit_details ON audit.`normal_audit_id` = audit_details.`normal_audit_id` AND audit_finding = 'NO' 
-                            LEFT JOIN alert_users u ON audit.user_id = u.user_id
+                            LEFT JOIN alert_users u ON audit.audit_by_user_id = u.user_id
                             WHERE 1=1 {$aclCondition}
                             GROUP BY audit.`normal_audit_id`, category";
         $aging_normal_query = $db->query($aging_normal_sql)->getResultArray();
@@ -103,7 +103,7 @@ class Dashboard extends BaseController
         $aging_OE_sql = "SELECT audit.`structured_audit_id`,`audit_no`, `audit_name`, `region`, `category`, COUNT(audit_finding) openpoints 
                         FROM `alert_final_structured_audit` audit 
                         LEFT JOIN `alert_final_structured_audit_details` audit_details ON audit.`structured_audit_id` = audit_details.`structured_audit_id` AND audit_finding = 'NO' 
-                        LEFT JOIN alert_users u ON audit.user_id = u.user_id
+                        LEFT JOIN alert_users u ON audit.audit_by_user_id = u.user_id
                         WHERE 1=1 {$aclCondition}
                         GROUP BY audit.`structured_audit_id`, category";
         $aging_OE_query = $db->query($aging_OE_sql)->getResultArray();
