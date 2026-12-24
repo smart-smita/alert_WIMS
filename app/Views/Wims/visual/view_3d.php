@@ -355,7 +355,7 @@ $kpis = $kpis ?? [
                 <button type="button" class="wims3d-icon-btn" title="Zoom In" onclick="zoomCamera(0.82)"><i class="bi bi-plus-lg"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Zoom Out" onclick="zoomCamera(1.22)"><i class="bi bi-dash-lg"></i></button>
                 <button type="button" class="wims3d-icon-btn" title="Fullscreen" onclick="toggle3dFullscreen()"><i class="bi bi-arrows-fullscreen"></i></button>
-                <button type="button" class="wims3d-icon-btn" title="Refresh Scene" onclick="load3dScene()"><i class="bi bi-arrow-clockwise"></i></button>
+                <button type="button" class="wims3d-icon-btn" title="Refresh Scene" onclick="load3dScene(true)"><i class="bi bi-arrow-clockwise"></i></button>
             </div>
 
             <select id="layer3dSelect" class="form-select form-select-sm w-auto">
@@ -511,8 +511,8 @@ const rackElevBase = baseUrl + '/api/v1/racks/';
 const searchUrl = baseUrl + '/api/v1/search/locate';
 
 let renderer, scene, camera, raycaster, mouse;
-let sceneData = null;
-let overlayData = {};
+let sceneData = <?= json_encode($initialScene ?? null) ?>;
+let overlayData = <?= json_encode(($initialOverlay['items'] ?? null) ?? new stdClass()) ?>;
 let rackGroups = {};
 let rackMetaMap = {};
 let selectedRackId = null;
@@ -1116,8 +1116,12 @@ function animate() {
     }
 }
 
-async function load3dScene() {
+async function load3dScene(forceRefresh = false) {
     const layer = document.getElementById('layer3dSelect').value;
+    if (!forceRefresh && sceneData && layer === 'occupancy') {
+        buildWarehouseScene(sceneData);
+        return;
+    }
     const [sRes, oRes] = await Promise.all([
         fetch(sceneUrl),
         fetch(overlayBase + '?layer=' + encodeURIComponent(layer))
@@ -1154,7 +1158,7 @@ async function runFlyToSearch() {
     }
 }
 
-document.getElementById('layer3dSelect').addEventListener('change', load3dScene);
+document.getElementById('layer3dSelect').addEventListener('change', () => load3dScene(true));
 document.getElementById('search3dBtn').addEventListener('click', runFlyToSearch);
 document.getElementById('search3dInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') runFlyToSearch();

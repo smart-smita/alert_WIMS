@@ -7,7 +7,9 @@ namespace App\Controllers\Wims;
 use App\Controllers\BaseController;
 use App\Services\Wims\LayoutEditorService;
 use App\Services\Wims\TenantContext;
+use App\Services\Wims\VisualSceneService;
 use App\Services\Wims\WarehouseMasterService;
+use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 
 class VisualWarehouse extends BaseController
@@ -20,11 +22,11 @@ class VisualWarehouse extends BaseController
         $warehouses = (new WarehouseMasterService($db))->listForCompany($ctx->companyId);
         $whId       = (int) ($this->request->getGet('warehouse_id') ?? ($warehouses[0]['id'] ?? 0));
 
-        return view('Wims/visual/map_2d', [
+        return view('Wims/visual/map_2d', array_merge([
             'title'        => '2D SVG Warehouse Map & Elevation',
             'warehouses'   => $warehouses,
             'selectedWhId' => $whId,
-        ]);
+        ], $this->buildVisualViewData($db, (int) $ctx->companyId, $whId, $warehouses)));
     }
 
     public function view3d()
@@ -35,7 +37,15 @@ class VisualWarehouse extends BaseController
         $warehouses = (new WarehouseMasterService($db))->listForCompany($ctx->companyId);
         $whId       = (int) ($this->request->getGet('warehouse_id') ?? ($warehouses[0]['id'] ?? 0));
 
-        $cid = (int) $ctx->companyId;
+        return view('Wims/visual/view_3d', array_merge([
+            'title'        => '3D Warehouse Scene (Three.js)',
+            'warehouses'   => $warehouses,
+            'selectedWhId' => $whId,
+        ], $this->buildVisualViewData($db, (int) $ctx->companyId, $whId, $warehouses)));
+    }
+
+    private function buildVisualViewData(BaseConnection $db, int $cid, int $whId, array $warehouses): array
+    {
         $totalWarehouses = count($warehouses);
         $totalRacks = (int) $db->table('wims_racks')
             ->where('company_id', $cid)
@@ -66,20 +76,30 @@ class VisualWarehouse extends BaseController
         $occupiedPos = (int) ($posRow['occupied_pos'] ?? 0);
         $occPct = $totalPos > 0 ? round(($occupiedPos / $totalPos) * 100, 1) : 0.0;
 
-        $kpis = [
-            'warehouses' => $totalWarehouses,
-            'racks'      => $totalRacks,
-            'stock_qty'  => $totalStockItems,
-            'safety'     => $safetyAlerts,
-            'occ_pct'    => $occPct,
-        ];
+        $initialScene = null;
+        $initialOverlay = null;
+        if ($whId > 0) {
+            try {
+                $sceneSvc = new VisualSceneService($db);
+                $initialScene = $sceneSvc->getScene($cid, $whId);
+                $initialOverlay = $sceneSvc->getOverlay($cid, $whId, 'occupancy');
+            } catch (\Throwable $e) {
+                $initialScene = null;
+                $initialOverlay = null;
+            }
+        }
 
-        return view('Wims/visual/view_3d', [
-            'title'        => '3D Warehouse Scene (Three.js)',
-            'warehouses'   => $warehouses,
-            'selectedWhId' => $whId,
-            'kpis'         => $kpis,
-        ]);
+        return [
+            'kpis' => [
+                'warehouses' => $totalWarehouses,
+                'racks'      => $totalRacks,
+                'stock_qty'  => $totalStockItems,
+                'safety'     => $safetyAlerts,
+                'occ_pct'    => $occPct,
+            ],
+            'initialScene'   => $initialScene,
+            'initialOverlay' => $initialOverlay,
+        ];
     }
 
     public function editor()
