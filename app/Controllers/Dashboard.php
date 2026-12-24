@@ -110,15 +110,15 @@ class Dashboard extends BaseController
         $data['aging_OE_score'] = $aging_OE_query;
         
         // HSE Audit Query with ACL
-        $aging_HSE_sql = "SELECT b.hse_audit_id, audit_no, audit_name, c.question_name, 
-                         SUM(CASE WHEN c.client_leased = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, 
-                         SUM(CASE WHEN c.inplant = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, 
-                         SUM(CASE WHEN c.fm_leased = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no 
+        $aging_HSE_sql = "SELECT b.hse_audit_id, audit_no, audit_name, c.audit_category AS question_name, 
+                         SUM(CASE WHEN c.site_category = 'Client Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, 
+                         SUM(CASE WHEN c.site_category = 'Inplant' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, 
+                         SUM(CASE WHEN c.site_category = 'FM Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no 
                          FROM alert_hse_audit_master b 
                          LEFT JOIN alert_hse_audit_details c ON c.hse_audit_id = b.hse_audit_id 
-                         LEFT JOIN alert_users u ON b.user_id = u.user_id
+                         LEFT JOIN alert_users u ON b.account_manager = u.user_id
                          WHERE 1=1 {$aclCondition}
-                         GROUP BY c.question_name";
+                         GROUP BY c.audit_category";
         $aging_HSE_query = $db->query($aging_HSE_sql)->getResultArray();
         $data['aging_HSE_score'] = $aging_HSE_query;    
     
@@ -256,24 +256,24 @@ GROUP BY audit.location, loc.cluster_name, audit.region;")->getResultArray();
                 -- Client Leased Avg Score
                 ROUND(
                     IFNULL(
-                        (COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) / 
-                         NULLIF(COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                        (COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                         NULLIF(COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                     ), 2
                 ) AS client_leased_avg_score,
             
                 -- Inplant Avg Score
                 ROUND(
                     IFNULL(
-                        (COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) / 
-                         NULLIF(COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                        (COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                         NULLIF(COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                     ), 2
                 ) AS inplant_avg_score,
             
                 -- FM Leased Avg Score
                 ROUND(
                     IFNULL(
-                        (COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END) / 
-                         NULLIF(COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                        (COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                         NULLIF(COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                     ), 2
                 ) AS fm_leased_avg_score
             
@@ -348,11 +348,11 @@ GROUP BY audit.location, loc.cluster_name, audit.region;")->getResultArray();
     ROUND(
     (
         (
-            COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) 
+            COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
         ) /
         NULLIF(
             (
-                COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END) 
+                COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END) 
             ), 0
         ) * 100
     ), 2
@@ -361,11 +361,11 @@ GROUP BY audit.location, loc.cluster_name, audit.region;")->getResultArray();
 ROUND(
     (
         (
-            COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) 
+            COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
         ) /
         NULLIF(
             (
-                COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
             ), 0
         ) * 100
     ), 2
@@ -374,18 +374,18 @@ ROUND(
 ROUND(
     (
         (
-            COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END)
+            COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END)
         ) /
         NULLIF(
             (
-                COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
             ), 0
         ) * 100
     ), 2
 ) AS fm_leased_avg_score,
-    COUNT(CASE WHEN details.client_leased = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
-    COUNT(CASE WHEN details.inplant = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
-    COUNT(CASE WHEN details.fm_leased = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
+    COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
+    COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
+    COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
 GROUP_CONCAT(DISTINCT details.remark SEPARATOR ', ') AS remarks
 FROM alert_hse_audit_master AS master
 LEFT JOIN alert_hse_audit_details details 
@@ -475,7 +475,7 @@ GROUP BY master.location;")->getResultArray();
                 //$aging_OE_query =$db->query("SELECT *, COUNT(alert_final_structured_audit_details.audit_details_id) AS openpoints FROM `alert_final_structured_audit` LEFT JOIN alert_final_structured_audit_details ON alert_final_structured_audit_details.structured_audit_id = alert_final_structured_audit.structured_audit_id AND audit_finding = 'NO' GROUP BY alert_final_structured_audit.structured_audit_id;")->getResultArray();
                 $aging_OE_query =$db->query("SELECT audit.`structured_audit_id`,`audit_no`, `audit_name`, `region`, `category`, COUNT(audit_finding) openpoints FROM `alert_final_structured_audit` audit LEFT JOIN `alert_final_structured_audit_details` audit_details ON audit.`structured_audit_id` = audit_details.`structured_audit_id` AND audit_finding = 'NO' WHERE `region` = '".$postData['aging_reason']."' GROUP BY audit.`structured_audit_id`, category;")->getResultArray();
                 $data['aging_OE_score'] = $aging_OE_query;    
-                $aging_HSE_query =$db->query("SELECT b.hse_audit_id, audit_no, audit_name, c.question_name, SUM(CASE WHEN c.client_leased = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, SUM(CASE WHEN c.inplant = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, SUM(CASE WHEN c.fm_leased = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no FROM alert_hse_audit_master b LEFT JOIN alert_hse_audit_details c ON c.hse_audit_id= b.hse_audit_id WHERE region= '".$postData['aging_reason']."' GROUP BY c.question_name;")->getResultArray();
+                $aging_HSE_query =$db->query("SELECT b.hse_audit_id, audit_no, audit_name, c.audit_category AS question_name, SUM(CASE WHEN c.site_category = 'Client Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, SUM(CASE WHEN c.site_category = 'Inplant' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, SUM(CASE WHEN c.site_category = 'FM Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no FROM alert_hse_audit_master b LEFT JOIN alert_hse_audit_details c ON c.hse_audit_id= b.hse_audit_id WHERE region= '".$postData['aging_reason']."' GROUP BY c.audit_category;")->getResultArray();
                 $data['aging_HSE_score'] = $aging_HSE_query; 
           }else{
             //$aging_normal_query =$db->query("SELECT *, COUNT(alert_normal_audit_details.audit_details_id) AS openpoints FROM `alert_normal_audit` LEFT JOIN alert_normal_audit_details ON alert_normal_audit_details.normal_audit_id = alert_normal_audit.`normal_audit_id` AND audit_finding = 'NO' GROUP BY alert_normal_audit.normal_audit_id;")->getResultArray();
@@ -484,7 +484,7 @@ GROUP BY master.location;")->getResultArray();
             //$aging_OE_query =$db->query("SELECT *, COUNT(alert_final_structured_audit_details.audit_details_id) AS openpoints FROM `alert_final_structured_audit` LEFT JOIN alert_final_structured_audit_details ON alert_final_structured_audit_details.structured_audit_id = alert_final_structured_audit.structured_audit_id AND audit_finding = 'NO' GROUP BY alert_final_structured_audit.structured_audit_id;")->getResultArray();
             $aging_OE_query =$db->query("SELECT audit.`structured_audit_id`,`audit_no`, `audit_name`, `region`, `category`, COUNT(audit_finding) openpoints FROM `alert_final_structured_audit` audit LEFT JOIN `alert_final_structured_audit_details` audit_details ON audit.`structured_audit_id` = audit_details.`structured_audit_id` AND audit_finding = 'NO' GROUP BY audit.`structured_audit_id`, category;")->getResultArray();
             $data['aging_OE_score'] = $aging_OE_query;    
-            $aging_HSE_query =$db->query("SELECT b.hse_audit_id, audit_no, audit_name, c.question_name, SUM(CASE WHEN c.client_leased = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, SUM(CASE WHEN c.inplant = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, SUM(CASE WHEN c.fm_leased = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no FROM alert_hse_audit_master b LEFT JOIN alert_hse_audit_details c ON c.hse_audit_id= b.hse_audit_id GROUP BY c.question_name;")->getResultArray();
+            $aging_HSE_query =$db->query("SELECT b.hse_audit_id, audit_no, audit_name, c.audit_category AS question_name, SUM(CASE WHEN c.site_category = 'Client Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_client_leased_no, SUM(CASE WHEN c.site_category = 'Inplant' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_inplant_no, SUM(CASE WHEN c.site_category = 'FM Leased' AND c.finding = 'NO' THEN 1 ELSE 0 END) AS total_fm_leased_no FROM alert_hse_audit_master b LEFT JOIN alert_hse_audit_details c ON c.hse_audit_id= b.hse_audit_id GROUP BY c.audit_category;")->getResultArray();
             $data['aging_HSE_score'] = $aging_HSE_query;    
          }
     
@@ -568,11 +568,11 @@ GROUP BY master.location;")->getResultArray();
                             ROUND(
                             (
                                 (
-                                    COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) 
+                                    COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
                                 ) /
                                 NULLIF(
                                     (
-                                        COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END) 
+                                        COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END) 
                                     ), 0
                                 ) * 100
                             ), 2
@@ -581,11 +581,11 @@ GROUP BY master.location;")->getResultArray();
                         ROUND(
                             (
                                 (
-                                    COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) 
+                                    COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
                                 ) /
                                 NULLIF(
                                     (
-                                        COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                                        COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
                                     ), 0
                                 ) * 100
                             ), 2
@@ -594,19 +594,19 @@ GROUP BY master.location;")->getResultArray();
                         ROUND(
                             (
                                 (
-                                    COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END)
+                                    COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END)
                                 ) /
                                 NULLIF(
                                     (
-                                        COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                                        COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
                                     ), 0
                                 ) * 100
                             ), 2
                         ) AS fm_leased_avg_score,
                         
-                            COUNT(CASE WHEN details.client_leased = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
-                            COUNT(CASE WHEN details.inplant = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
-                            COUNT(CASE WHEN details.fm_leased = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
+                            COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
+                            COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
+                            COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
                         GROUP_CONCAT(DISTINCT details.remark SEPARATOR ', ') AS remarks
                         FROM alert_hse_audit_master AS master
                         LEFT JOIN alert_hse_audit_details details 
@@ -662,11 +662,11 @@ GROUP BY master.location;")->getResultArray();
                         ROUND(
                         (
                             (
-                                COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) 
+                                COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
                             ) /
                             NULLIF(
                                 (
-                                    COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END) 
+                                    COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END) 
                                 ), 0
                             ) * 100
                         ), 2
@@ -675,11 +675,11 @@ GROUP BY master.location;")->getResultArray();
                     ROUND(
                         (
                             (
-                                COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) 
+                                COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) 
                             ) /
                             NULLIF(
                                 (
-                                    COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                                    COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
                                 ), 0
                             ) * 100
                         ), 2
@@ -688,18 +688,18 @@ GROUP BY master.location;")->getResultArray();
                     ROUND(
                         (
                             (
-                                COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END)
+                                COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END)
                             ) /
                             NULLIF(
                                 (
-                                    COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END)
+                                    COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END)
                                 ), 0
                             ) * 100
                         ), 2
                     ) AS fm_leased_avg_score,
-                        COUNT(CASE WHEN details.client_leased = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
-                        COUNT(CASE WHEN details.inplant = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
-                        COUNT(CASE WHEN details.fm_leased = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
+                        COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS client_leased_openpoints,
+                        COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS inplant_openpoints,
+                        COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'NO' THEN 1 ELSE NULL END) AS fm_leased_openpoints,
                     GROUP_CONCAT(DISTINCT details.remark SEPARATOR ', ') AS remarks
                     FROM alert_hse_audit_master AS master
                     LEFT JOIN alert_hse_audit_details details 
@@ -844,24 +844,24 @@ GROUP BY audit.location, loc.cluster_name, audit.region;")->getResultArray();
     -- Client Leased Avg Score
     ROUND(
         IFNULL(
-            (COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) / 
-             NULLIF(COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+            (COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+             NULLIF(COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
         ), 2
     ) AS client_leased_avg_score,
 
     -- Inplant Avg Score
     ROUND(
         IFNULL(
-            (COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) / 
-             NULLIF(COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+            (COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+             NULLIF(COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
         ), 2
     ) AS inplant_avg_score,
 
     -- FM Leased Avg Score
     ROUND(
         IFNULL(
-            (COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END) / 
-             NULLIF(COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+            (COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+             NULLIF(COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
         ), 2
     ) AS fm_leased_avg_score
 
@@ -1004,24 +1004,24 @@ ORDER BY financial_year DESC, FIELD(audit_month, 'April', 'May', 'June', 'July',
                         -- Client Leased Avg Score
                         ROUND(
                             IFNULL(
-                                (COUNT(CASE WHEN details.client_leased = 'YES' THEN 1 ELSE NULL END) / 
-                                 NULLIF(COUNT(CASE WHEN details.client_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                                (COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                                 NULLIF(COUNT(CASE WHEN details.site_category = 'Client Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                             ), 2
                         ) AS client_leased_avg_score,
                     
                         -- Inplant Avg Score
                         ROUND(
                             IFNULL(
-                                (COUNT(CASE WHEN details.inplant = 'YES' THEN 1 ELSE NULL END) / 
-                                 NULLIF(COUNT(CASE WHEN details.inplant IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                                (COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                                 NULLIF(COUNT(CASE WHEN details.site_category = 'Inplant' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                             ), 2
                         ) AS inplant_avg_score,
                     
                         -- FM Leased Avg Score
                         ROUND(
                             IFNULL(
-                                (COUNT(CASE WHEN details.fm_leased = 'YES' THEN 1 ELSE NULL END) / 
-                                 NULLIF(COUNT(CASE WHEN details.fm_leased IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
+                                (COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding = 'YES' THEN 1 ELSE NULL END) / 
+                                 NULLIF(COUNT(CASE WHEN details.site_category = 'FM Leased' AND details.finding IN ('YES', 'NO') THEN 1 ELSE NULL END), 0) * 100), 0
                             ), 2
                         ) AS fm_leased_avg_score
                     
