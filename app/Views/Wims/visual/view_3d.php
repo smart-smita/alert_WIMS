@@ -348,6 +348,7 @@ $kpis = $kpis ?? [
 
 <?= $this->section('javascript_section') ?>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="<?= base_url('public/assets/wims/rack-model-3d.js') ?>"></script>
 <script>
 const whId = <?= (int) $selectedWhId ?>;
 const baseUrl = '<?= rtrim(base_url(), '/') ?>';
@@ -592,8 +593,9 @@ function makeRackLabelSprite(text) {
 
 function disposeGroup(root) {
     root.traverse(obj => {
-        if (obj.geometry && !obj.userData.sharedGeom) obj.geometry.dispose();
-        if (obj.material && obj.material.map) obj.material.map.dispose();
+        if (obj.geometry && !(obj.geometry.userData && obj.geometry.userData.sharedGeom)) {
+            obj.geometry.dispose();
+        }
     });
 }
 
@@ -693,94 +695,19 @@ function buildWarehouseScene(data) {
     const objByRackId = {};
     objects.forEach(o => { if (o.object_type === 'rack' && o.ref_id) objByRackId[o.ref_id] = o; });
 
-    const uprightMat = getSharedMat('upright', () => new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.35 }));
-    const beamMat = getSharedMat('beam', () => new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 }));
-    const palletMat = getSharedMat('pallet', () => new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
-    const boxMat = getSharedMat('box', () => new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.78 }));
+    const statusMode = document.getElementById('statusModeSelect').value;
 
     racks.forEach((rack, idx) => {
-        const obj = objByRackId[rack.id];
-        const w = obj ? (parseFloat(obj.width) || 3.4) : 3.4;
-        const h = obj ? (parseFloat(obj.height) || 4.8) : 4.8;
-        const d = obj ? (parseFloat(obj.depth) || 1.3) : 1.3;
-        const px = obj ? parseFloat(obj.x) : (8 + (idx % 4) * 5.2);
-        const pz = obj ? parseFloat(obj.z) : (5 + Math.floor(idx / 4) * 4.2);
-        const rotY = obj ? (parseFloat(obj.rotation) || 0) * Math.PI / 180 : 0;
-
-        const grp = new THREE.Group();
-        grp.position.set(px + w / 2, 0, pz + d / 2);
-        grp.rotation.y = rotY;
-        grp.userData.rackId = rack.id;
-
-        const levels = Math.max(2, parseInt(rack.levels_count || 3, 10));
-        const bays = Math.max(1, parseInt(rack.bays_count || 2, 10));
-        const levelH = h / levels;
-        const bayW = w / bays;
-
-        for (let b = 0; b <= bays; b++) {
-            const ux = -w / 2 + b * bayW;
-            [-d / 2 + 0.05, d / 2 - 0.05].forEach(uz => {
-                const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), uprightMat);
-                post.position.set(ux, h / 2, uz);
-                post.castShadow = true;
-                grp.add(post);
-            });
-        }
-
-        for (let lv = 0; lv < levels; lv++) {
-            const ly = lv * levelH + 0.18;
-            [-d / 2 + 0.05, d / 2 - 0.05].forEach(bz => {
-                const beam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.07), beamMat);
-                beam.position.set(0, ly, bz);
-                grp.add(beam);
-            });
-        }
-
-        const positions = rack.positions || [];
-        let occupiedCount = 0;
-        const markers = [];
-        positions.forEach((pos, pIdx) => {
-            const qty = parseFloat(pos.qty_sum || 0);
-            const bayIdx = (pos.bay_no ? pos.bay_no - 1 : pIdx % bays);
-            const lvIdx = Math.min(levels - 1, Math.max(0, (pos.level_no ? pos.level_no - 1 : Math.floor(pIdx / bays) % levels)));
-            const cx = -w / 2 + (Math.min(bays - 1, Math.max(0, bayIdx)) + 0.5) * bayW;
-            const cy = lvIdx * levelH + 0.24;
-            const pW = Math.min(bayW * 0.78, 1.15);
-            const pD = d * 0.78;
-
-            const isBlocked = String(pos.position_status || '').toLowerCase() === 'blocked';
-            const isReserved = String(pos.occupancy_status || '').toLowerCase() === 'reserved';
-            const posColor = isBlocked ? COLOR_HEX.red : (isReserved ? COLOR_HEX.yellow : (qty > 0 ? COLOR_HEX.blue : COLOR_HEX.green));
-
-            // Position-level status marker strip (visible in Position Status mode)
-            const strip = new THREE.Mesh(
-                new THREE.BoxGeometry(pW * 0.86, 0.08, 0.08),
-                new THREE.MeshBasicMaterial({ color: posColor })
-            );
-            strip.position.set(cx, cy, d / 2);
-            strip.visible = (document.getElementById('statusModeSelect').value === 'position');
-            grp.add(strip);
-            markers.push(strip);
-
-            if (qty > 0) {
-                occupiedCount++;
-                const pallet = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.11, pD), palletMat);
-                pallet.position.set(cx, cy + 0.06, 0);
-                grp.add(pallet);
-                const boxH = Math.min(levelH * 0.62, 0.72);
-                const carton = new THREE.Mesh(new THREE.BoxGeometry(pW * 0.88, boxH, pD * 0.86), boxMat);
-                carton.position.set(cx, cy + 0.11 + boxH / 2, 0);
-                carton.castShadow = true;
-                grp.add(carton);
-            }
-        });
-
-        const statusBar = new THREE.Mesh(
-            new THREE.BoxGeometry(w * 0.94, 0.1, 0.1),
-            new THREE.MeshBasicMaterial({ color: COLOR_HEX.green })
-        );
-        statusBar.position.set(0, h + 0.07, d / 2);
-        grp.add(statusBar);
+        const obj = objByRackId[rack.id] || {
+            x: 8 + (idx % 4) * 5.2,
+            z: 5 + Math.floor(idx / 4) * 4.2,
+            width: 3.4,
+            height: 4.8,
+            depth: 1.3,
+            rotation: 0
+        };
+        const built = WimsRackModel.buildRackGroup(rack, obj, statusMode, COLOR_HEX);
+        const { grp, statusBar, markers, width: w, height: h, depth: d, totalPos, occupiedPos } = built;
 
         const label = makeRackLabelSprite(rack.rack_code || ('R-' + rack.id));
         label.position.set(0, h + 0.65, 0);
@@ -790,7 +717,7 @@ function buildWarehouseScene(data) {
         rackGroups[rack.id] = grp;
         rackStatusBars[rack.id] = statusBar;
         rackPositionMarkers[rack.id] = markers;
-        rackMetaMap[rack.id] = { rack, width: w, height: h, depth: d, totalPos: positions.length, occupiedPos: occupiedCount };
+        rackMetaMap[rack.id] = { rack, width: w, height: h, depth: d, totalPos, occupiedPos };
     });
 
     applyLayerColors();
