@@ -35,10 +35,50 @@ class VisualWarehouse extends BaseController
         $warehouses = (new WarehouseMasterService($db))->listForCompany($ctx->companyId);
         $whId       = (int) ($this->request->getGet('warehouse_id') ?? ($warehouses[0]['id'] ?? 0));
 
+        $cid = (int) $ctx->companyId;
+        $totalWarehouses = count($warehouses);
+        $totalRacks = (int) $db->table('wims_racks')
+            ->where('company_id', $cid)
+            ->countAllResults();
+
+        $stockRow = $db->table('wims_inventory_balances')
+            ->select('COALESCE(SUM(qty_on_hand), 0) AS total_qty')
+            ->where('company_id', $cid)
+            ->get()
+            ->getRowArray();
+        $totalStockItems = (float) ($stockRow['total_qty'] ?? 0);
+
+        $safetyAlerts = (int) $db->table('wims_racks')
+            ->where('company_id', $cid)
+            ->whereIn('inspection_status', ['overdue', 'blocked', 'due_soon'])
+            ->countAllResults();
+
+        $posQuery = $db->table('wims_positions p')
+            ->select('COUNT(p.id) AS total_pos, SUM(CASE WHEN COALESCE(b.qty_sum, 0) > 0 THEN 1 ELSE 0 END) AS occupied_pos')
+            ->join('(SELECT position_id, SUM(qty_on_hand) AS qty_sum FROM wims_inventory_balances WHERE company_id = ' . $cid . ' GROUP BY position_id) b', 'b.position_id = p.id', 'left')
+            ->where('p.company_id', $cid)
+            ->where('p.status', 'active');
+        if ($whId > 0) {
+            $posQuery->where('p.warehouse_id', $whId);
+        }
+        $posRow = $posQuery->get()->getRowArray();
+        $totalPos = (int) ($posRow['total_pos'] ?? 0);
+        $occupiedPos = (int) ($posRow['occupied_pos'] ?? 0);
+        $occPct = $totalPos > 0 ? round(($occupiedPos / $totalPos) * 100, 1) : 0.0;
+
+        $kpis = [
+            'warehouses' => $totalWarehouses,
+            'racks'      => $totalRacks,
+            'stock_qty'  => $totalStockItems,
+            'safety'     => $safetyAlerts,
+            'occ_pct'    => $occPct,
+        ];
+
         return view('Wims/visual/view_3d', [
             'title'        => '3D Warehouse Scene (Three.js)',
             'warehouses'   => $warehouses,
             'selectedWhId' => $whId,
+            'kpis'         => $kpis,
         ]);
     }
 
