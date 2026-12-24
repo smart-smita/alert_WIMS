@@ -383,6 +383,10 @@ $standalone = WimsRoleService::isStandaloneWimsUser();
                 <i class="fas fa-industry"></i>
                 <span>Warehouse Master</span>
             </a>
+            <a class="wims-nav-link <?= $activeTag === 'WimsClientSites' ? 'active' : '' ?>" href="<?= base_url('wims/warehouses/client-sites') ?>">
+                <i class="fas fa-user-tie"></i>
+                <span>Client &amp; Site Warehouses</span>
+            </a>
             <a class="wims-nav-link <?= $activeTag === 'WimsWarehouseCategories' ? 'active' : '' ?>" href="<?= base_url('wims/warehouse-categories') ?>">
                 <i class="fas fa-tags"></i>
                 <span>Categories</span>

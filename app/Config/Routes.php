@@ -213,7 +213,7 @@ $routes->group('Reports', ['namespace' => 'App\Controllers\Reports', 'filter' =>
 });
 
 // Warehouse Inventory Management System (WIMS)
-$routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => 'wims_auth'], static function ($routes) {
+$routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => 'authfilter'], static function ($routes) {
     $routes->get('/', 'Dashboard::index');
     $routes->post('seed-demo', 'Dashboard::seedDemo');
 
@@ -272,6 +272,9 @@ $routes->group('wims', ['namespace' => 'App\Controllers\Wims', 'filter' => ['wim
     $routes->post('warehouses/load-limits/(:num)', 'Warehouses::saveLoadLimits/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('warehouses/documents/(:num)', 'Warehouses::uploadDocument/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
     $routes->post('warehouses/deactivate/(:num)', 'Warehouses::deactivate/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->get('warehouses/client-sites', 'Warehouses::clientSites', ['filter' => 'wims_permit:warehouses.warehouse.view']);
+    $routes->post('warehouses/assign-client-site/(:num)', 'Warehouses::assignClientSite/$1', ['filter' => 'wims_permit:warehouses.warehouse.update']);
+    $routes->post('warehouses/sync-alert-clients', 'Warehouses::syncAlertClients', ['filter' => 'wims_permit:warehouses.warehouse.create']);
 
     $routes->get('locations', 'Locations::tree', ['filter' => 'wims_permit:racks.rack.view']);
     $routes->post('locations/zone', 'Locations::storeZone', ['filter' => 'wims_permit:racks.rack.create']);

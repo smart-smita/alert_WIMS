@@ -6,6 +6,7 @@ namespace App\Controllers\Wims;
 
 use App\Controllers\BaseController;
 use App\Services\Wims\CapacityCalculator;
+use App\Services\Wims\AlertWarehouseSyncService;
 use App\Services\Wims\TenantContext;
 use App\Services\Wims\WarehouseCategoryService;
 use App\Services\Wims\WarehouseMasterService;
@@ -137,6 +138,39 @@ class Warehouses extends BaseController
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
+    }
+
+    public function clientSites()
+    {
+        $_SESSION['active_tag'] = 'WimsClientSites';
+        $ctx     = TenantContext::current();
+        $filters = $this->request->getGet();
+        $data    = (new AlertWarehouseSyncService(Database::connect()))->getClientSiteOverview($ctx->companyId, $filters);
+
+        return view('Wims/warehouses/client_sites', array_merge([
+            'title'   => 'Client / Site / Location-Wise Warehouses',
+            'filters' => $filters,
+        ], $data));
+    }
+
+    public function assignClientSite(int $warehouseId)
+    {
+        $post = $this->request->getPost();
+        try {
+            (new AlertWarehouseSyncService(Database::connect()))->assignClientSite($warehouseId, $post, TenantContext::current());
+            return redirect()->to(base_url('wims/warehouses/client-sites'))->with('success', 'Warehouse client/site and account manager updated.');
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function syncAlertClients()
+    {
+        $limit = max(1, min(100, (int) ($this->request->getPost('limit') ?? 15)));
+        $count = (new AlertWarehouseSyncService(Database::connect()))->syncFromAlertHseClients(TenantContext::current(), $limit);
+
+        return redirect()->to(base_url('wims/warehouses/client-sites'))
+            ->with('success', "Synced {$count} ALERT HSE client site(s) into WIMS warehouses.");
     }
 }
 
