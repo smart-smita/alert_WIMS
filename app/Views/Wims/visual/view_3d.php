@@ -100,19 +100,14 @@ $kpis = $kpis ?? [
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }
 .wims3d-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 14px;
-    align-items: stretch;
-}
-@media (max-width: 1199px) {
-    .wims3d-workspace {
-        grid-template-columns: 1fr;
-    }
+    display: block;
+    width: 100%;
 }
 .wims3d-stage {
     position: relative;
-    height: 580px;
+    width: 100%;
+    height: calc(100vh - 250px);
+    min-height: 580px;
     border-radius: 16px;
     overflow: hidden;
     background: linear-gradient(180deg, #dbe4ee 0%, #c8d4e3 100%);
@@ -131,7 +126,7 @@ $kpis = $kpis ?? [
 .wims3d-legend {
     position: absolute;
     top: 14px;
-    right: 14px;
+    left: 14px;
     z-index: 5;
     background: rgba(15, 23, 42, 0.84);
     backdrop-filter: blur(8px);
@@ -213,14 +208,24 @@ $kpis = $kpis ?? [
     pointer-events: none;
 }
 .wims3d-panel {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    bottom: 48px;
+    width: 350px;
+    max-width: calc(100% - 28px);
+    z-index: 8;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
     overflow: hidden;
-    display: flex;
+    display: none;
     flex-direction: column;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    height: 580px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24);
+}
+.wims3d-panel.is-open {
+    display: flex;
 }
 .wims3d-panel-header {
     background: linear-gradient(135deg, #0f294a 0%, #163b6b 100%);
@@ -256,15 +261,21 @@ $kpis = $kpis ?? [
 .wims3d-kv {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
     font-size: 12.5px;
     padding: 3px 0;
 }
 .wims3d-kv .k {
     color: #64748b;
+    flex-shrink: 0;
 }
 .wims3d-kv .v {
     color: #0f172a;
     font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 .wims3d-pos-btn {
     width: 100%;
@@ -430,21 +441,16 @@ $kpis = $kpis ?? [
             </div>
 
             <div class="wims3d-hint">Drag to Orbit &middot; Right-drag to Pan &middot; Scroll to Zoom &middot; Click Rack to Inspect</div>
-        </div>
 
-        <!-- Right Rack Details Panel -->
-        <div class="wims3d-panel">
-            <div class="wims3d-panel-header">
-                <div class="fw-bold fs-5">Rack Details</div>
-                <button type="button" class="btn btn-sm btn-link text-white p-0" title="Clear Selection" onclick="clearRackSelection()">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="wims3d-panel-body" id="rack3dDetailBody">
-                <div class="text-muted text-center py-5">
-                    <i class="bi bi-box-seam fs-1 d-block mb-2 text-primary opacity-50"></i>
-                    Loading warehouse racks...
+            <!-- Floating In-Viewport Rack Details Panel (shown on click) -->
+            <div class="wims3d-panel" id="rack3dPanel" role="dialog" aria-label="Rack Details">
+                <div class="wims3d-panel-header">
+                    <div class="fw-bold fs-5">Rack Details</div>
+                    <button type="button" class="btn btn-sm btn-link text-white p-0" title="Close Details" onclick="clearRackSelection()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
+                <div class="wims3d-panel-body" id="rack3dDetailBody"></div>
             </div>
         </div>
     </div>
@@ -728,14 +734,11 @@ function buildEnvironment(L, W, H) {
     leftWall.position.set(0, H / 2, W / 2);
     scene.add(leftWall);
 
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.5 });
-    for (let x = 0; x <= L; x += 8) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, H, 0.28), steelMat);
-        col.position.set(x, H / 2, 0.15);
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.35, roughness: 0.65 });
+    for (let x = 0; x <= L; x += 10) {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, H, 0.24), steelMat);
+        col.position.set(x, H / 2, 0.14);
         scene.add(col);
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.25, W), steelMat);
-        beam.position.set(x, H - 0.15, W / 2);
-        scene.add(beam);
     }
 
     // Loading Dock Door + Delivery Truck + Bollards on Left Wall
@@ -926,13 +929,11 @@ function buildWarehouseScene(data) {
 
     setCameraPreset(document.getElementById('preset3dSelect').value || 'iso');
 
-    // Auto-select first rack on load if none selected
+    // Only open details when a user explicitly clicks or searches a rack
     if (selectedRackId && rackGroups[selectedRackId]) {
         selectRack(selectedRackId);
-    } else if (racks.length > 0) {
-        selectRack(racks[0].id);
     } else {
-        document.getElementById('rack3dDetailBody').innerHTML = '<div class="text-muted text-center py-5">No racks configured in this warehouse yet.</div>';
+        clearRackSelection();
     }
 }
 
@@ -951,8 +952,10 @@ function updateCalloutPosition() {
         return;
     }
     const container = document.getElementById('wims3dContainer');
-    const sx = (worldPos.x * 0.5 + 0.5) * container.clientWidth;
-    const sy = (-worldPos.y * 0.5 + 0.5) * container.clientHeight;
+    const panelOpen = document.getElementById('rack3dPanel')?.classList.contains('is-open');
+    const maxRight = Math.max(120, container.clientWidth - (panelOpen ? 380 : 95));
+    const sx = Math.max(95, Math.min(maxRight, (worldPos.x * 0.5 + 0.5) * container.clientWidth));
+    const sy = Math.max(65, Math.min(container.clientHeight - 60, (-worldPos.y * 0.5 + 0.5) * container.clientHeight));
     callout.style.left = sx + 'px';
     callout.style.top = sy + 'px';
     callout.style.display = 'block';
@@ -965,6 +968,8 @@ function clearRackSelection() {
         selectionOutline = null;
     }
     document.getElementById('wims3dCallout').style.display = 'none';
+    const panelEl = document.getElementById('rack3dPanel');
+    if (panelEl) panelEl.classList.remove('is-open');
 }
 
 async function selectRack(rackId) {
@@ -985,6 +990,8 @@ async function selectRack(rackId) {
         scene.add(selectionOutline);
     }
 
+    const panelEl = document.getElementById('rack3dPanel');
+    if (panelEl) panelEl.classList.add('is-open');
     const panel = document.getElementById('rack3dDetailBody');
     panel.innerHTML = '<div class="text-muted text-center py-4">Loading rack details...</div>';
 
