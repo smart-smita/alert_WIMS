@@ -544,7 +544,7 @@ function initThree() {
     dom.addEventListener('wheel', e => {
         e.preventDefault();
         desiredSpherical = null;
-        camSpherical.radius = Math.max(7, Math.min(120, camSpherical.radius + e.deltaY * 0.035));
+        camSpherical.radius = Math.max(4, Math.min(120, camSpherical.radius + e.deltaY * 0.035));
         updateCameraPosition();
     }, { passive: false });
 
@@ -564,12 +564,23 @@ function initThree() {
         }
 
         highlightPositionObject(hit.pickedObj);
-        if (hit.positionId) activeTab = 'elevation';
-        selectRack(hit.rackId, false, hit.positionId || null, lastClickScreen);
+        if (hit.pickedObj) {
+            activeTab = 'elevation';
+            focusCameraOnObject(hit.pickedObj, 5.8);
+            selectRack(hit.rackId, false, hit.positionId || null, lastClickScreen);
+        } else {
+            selectRack(hit.rackId, true, hit.positionId || null, lastClickScreen);
+        }
     });
     dom.addEventListener('dblclick', e => {
         const hit = raycastTarget(e);
-        if (hit && hit.rackId) selectRack(hit.rackId, true, hit.positionId || null);
+        if (!hit || !hit.rackId) return;
+        if (hit.pickedObj) {
+            focusCameraOnObject(hit.pickedObj, 5.2);
+            selectRack(hit.rackId, false, hit.positionId || null, lastClickScreen);
+        } else {
+            selectRack(hit.rackId, true, hit.positionId || null, lastClickScreen);
+        }
     });
 
     window.addEventListener('resize', () => {
@@ -640,7 +651,7 @@ function updateCameraPosition() {
 
 function zoomCamera(factor) {
     desiredSpherical = null;
-    camSpherical.radius = Math.max(7, Math.min(120, camSpherical.radius * factor));
+    camSpherical.radius = Math.max(4, Math.min(120, camSpherical.radius * factor));
     updateCameraPosition();
 }
 
@@ -680,7 +691,17 @@ function focusCameraOnRack(rackId) {
     const grp = rackGroups[rackId];
     if (!grp) return;
     desiredTarget = new THREE.Vector3(grp.position.x, 2.2, grp.position.z);
-    desiredSpherical = { radius: 15, theta: camSpherical.theta, phi: 1.05 };
+    desiredSpherical = { radius: 13, theta: camSpherical.theta, phi: 1.05 };
+}
+
+function focusCameraOnObject(obj, radius = 5.8) {
+    if (!obj) return;
+    const box = new THREE.Box3().setFromObject(obj);
+    if (box.isEmpty()) return;
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    desiredTarget = center;
+    desiredSpherical = { radius: radius, theta: camSpherical.theta, phi: Math.max(0.65, Math.min(1.25, camSpherical.phi)) };
 }
 
 function makeRackLabelSprite(text) {
