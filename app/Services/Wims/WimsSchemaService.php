@@ -22,6 +22,7 @@ class WimsSchemaService
             return;
         }
 
+        require_once APPPATH . 'Database/Migrations/2026-12-07-000001_CreateWimsTables.php';
         $migration = new \App\Database\Migrations\CreateWimsTables();
         $migration->up();
     }
