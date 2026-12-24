@@ -202,6 +202,26 @@ $kpis = $kpis ?? [
     font-size: 11.5px; cursor: pointer; text-align: left;
 }
 .wims3d-hier-btn:hover { background: rgba(59,130,246,0.35); border-color: #60a5fa; }
+.wims3d-popover {
+    position: absolute; z-index: 12; width: 290px; max-width: calc(100% - 24px);
+    background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px);
+    border: 2px solid #f59e0b; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.3); display: none;
+}
+.wims3d-popover-hdr {
+    background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%);
+    color: #fff; padding: 8px 11px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.wims3d-popover-body { padding: 10px 12px; font-size: 12px; }
+.wims3d-shift-bar {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 14;
+    background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+    border: 1.5px solid #22c55e; border-radius: 12px; color: #f8fafc;
+    padding: 9px 14px; display: none; flex-wrap: wrap; align-items: center; gap: 8px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.38); max-width: calc(100% - 28px);
+}
+.wims3d-shift-bar.is-open { display: flex; }
 </style>
 
 <div class="wims3d-shell">
@@ -325,6 +345,27 @@ $kpis = $kpis ?? [
 
         <div class="wims3d-hint">Click: Select Rack / Position &middot; Double-click: Focus &middot; Drag: Orbit &middot; Right-drag: Pan &middot; Scroll: Zoom &middot; Esc: Close</div>
 
+        <!-- Visual Shift Box Mode Bar (top-center inside viewport) -->
+        <div class="wims3d-shift-bar" id="wims3dShiftBar">
+            <span class="badge bg-success"><i class="bi bi-arrows-move me-1"></i>SHIFT MODE</span>
+            <span class="fs-8" id="shiftFromLabel">From: -</span>
+            <select id="shiftToSelect" class="form-select form-select-sm w-auto" style="min-width:190px;max-width:240px;">
+                <option value="">Click target in 3D or select...</option>
+            </select>
+            <input type="number" id="shiftQtyInput" class="form-control form-control-sm" style="width:78px;" min="0.01" step="any" placeholder="Qty">
+            <button type="button" class="btn btn-sm btn-success fw-bold" id="confirmShiftBtn" onclick="executeVisualShift()">Confirm Shift</button>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="cancelShiftMode()">Cancel</button>
+        </div>
+
+        <!-- Anchored Click Popover (appears right where user clicked inside viewport) -->
+        <div class="wims3d-popover" id="wims3dClickPopover">
+            <div class="wims3d-popover-hdr">
+                <span id="popTitle"><i class="bi bi-box-seam me-1"></i>Position</span>
+                <button type="button" class="btn btn-sm btn-link text-white p-0" onclick="closeClickPopover()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="wims3d-popover-body" id="popBody"></div>
+        </div>
+
         <!-- Collapsible Left Hierarchy & Visibility Drawer -->
         <div class="wims3d-left-drawer" id="wims3dLeftDrawer">
             <div class="wims3d-left-drawer-hdr">
@@ -405,6 +446,10 @@ let selectedRackId = null;
 let selectedRackPayload = null;
 let activeTab = 'overview';
 let selectionOutline = null;
+let positionOutline = null;
+let targetOutline = null;
+let shiftState = null; // { fromPos, item, toPosId }
+let lastClickScreen = null;
 
 // Smooth camera animation state
 let camTarget = new THREE.Vector3(20, 1.5, 14);
@@ -507,11 +552,20 @@ function initThree() {
     dom.addEventListener('mousedown', e => { downPos = { x: e.clientX, y: e.clientY }; });
     dom.addEventListener('click', e => {
         if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+        const rect = dom.getBoundingClientRect();
+        lastClickScreen = { x: e.clientX - rect.left, y: e.clientY - rect.top };
         const hit = raycastTarget(e);
-        if (hit && hit.rackId) {
-            if (hit.positionId) activeTab = 'elevation';
-            selectRack(hit.rackId, false, hit.positionId || null);
+        if (!hit || !hit.rackId) return;
+
+        // If in Visual Shift Mode, clicking a target position/rack picks the destination!
+        if (shiftState) {
+            pickShiftTargetFrom3D(hit);
+            return;
         }
+
+        highlightPositionObject(hit.pickedObj);
+        if (hit.positionId) activeTab = 'elevation';
+        selectRack(hit.rackId, false, hit.positionId || null, lastClickScreen);
     });
     dom.addEventListener('dblclick', e => {
         const hit = raycastTarget(e);
@@ -550,16 +604,17 @@ function raycastTarget(e) {
     const hits = raycaster.intersectObjects(Object.values(rackGroups), true);
     if (hits.length > 0) {
         let obj = hits[0].object;
-        let rackId = null, positionId = null, locationCode = null;
+        let rackId = null, positionId = null, locationCode = null, pickedObj = null;
         while (obj) {
             if (!positionId && obj.userData && obj.userData.positionId) {
                 positionId = obj.userData.positionId;
                 locationCode = obj.userData.locationCode || '';
+                pickedObj = obj;
             }
             if (!rackId && obj.userData && obj.userData.rackId) rackId = obj.userData.rackId;
             obj = obj.parent;
         }
-        return rackId ? { rackId, positionId, locationCode } : null;
+        return rackId ? { rackId, positionId, locationCode, pickedObj } : null;
     }
     return null;
 }
@@ -827,15 +882,177 @@ function updateCalloutPosition() {
     callout.style.display = 'block';
 }
 
+function highlightPositionObject(obj, colorHex = 0xfacc15, isTarget = false) {
+    if (isTarget) {
+        if (targetOutline && scene) { scene.remove(targetOutline); targetOutline = null; }
+    } else {
+        if (positionOutline && scene) { scene.remove(positionOutline); positionOutline = null; }
+    }
+    if (!obj || !scene) return;
+    const box = new THREE.Box3().setFromObject(obj);
+    if (box.isEmpty()) return;
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(
+        Math.max(0.28, size.x + 0.14),
+        Math.max(0.24, size.y + 0.14),
+        Math.max(0.28, size.z + 0.14)
+    ));
+    const outline = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: colorHex }));
+    outline.position.copy(center);
+    scene.add(outline);
+    if (isTarget) targetOutline = outline;
+    else positionOutline = outline;
+}
+
+function closeClickPopover() {
+    document.getElementById('wims3dClickPopover').style.display = 'none';
+}
+
+function showAnchoredPopover(screenPt, pos, rackCode) {
+    const pop = document.getElementById('wims3dClickPopover');
+    const stage = document.getElementById('wims3dStage');
+    const item = (pos.items && pos.items.length > 0) ? pos.items[0] : null;
+    const qty = parseFloat(item ? item.qty_on_hand : (pos.qty_sum || 0));
+
+    document.getElementById('popTitle').innerHTML = `<i class="bi bi-box-seam me-1"></i>${escapeHtml(rackCode)} &middot; B${pos.bay_no}-L${pos.level_no}-P${pos.position_no}`;
+    document.getElementById('popBody').innerHTML = `
+        <div class="wims3d-kv"><span class="k">Location</span><span class="v">${escapeHtml(pos.location_code || '')}</span></div>
+        ${item ? `
+            <div class="wims3d-kv"><span class="k">SKU</span><span class="v">${escapeHtml(item.sku || '-')}</span></div>
+            <div class="wims3d-kv"><span class="k">Product</span><span class="v">${escapeHtml(item.product_name || '-')}</span></div>
+            <div class="wims3d-kv"><span class="k">Qty</span><span class="v">${qty} ${escapeHtml(item.uom || '')}</span></div>
+            <div class="wims3d-kv"><span class="k">Weight</span><span class="v">${parseFloat(pos.used_weight_kg || 0).toFixed(1)} kg</span></div>
+            <div class="wims3d-kv"><span class="k">Batch / Expiry</span><span class="v">${escapeHtml(item.batch_no || '-')} / ${escapeHtml(item.expiry_date || 'N/A')}</span></div>
+            <div class="d-flex gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-warning fw-bold flex-grow-1" onclick='startShiftMode(${JSON.stringify({posId: pos.id, loc: pos.location_code, productId: item.product_id, clientId: item.client_id || 0, batchId: item.batch_id || 0, huId: item.hu_id || 0, sku: item.sku || "", qty}).replace(/'/g, "&#39;")})'>
+                    <i class="bi bi-arrows-move me-1"></i>Shift Box
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="closeClickPopover();document.getElementById('rack3dPanel').classList.add('is-open');">Details</button>
+            </div>
+        ` : `<div class="text-muted my-2">Empty position &middot; Status: <strong>${escapeHtml(pos.occupancy_status || 'available')}</strong></div>
+            <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="closeClickPopover();document.getElementById('rack3dPanel').classList.add('is-open');">Open Rack Details</button>`}
+    `;
+
+    pop.style.display = 'block';
+    const pw = pop.offsetWidth || 290;
+    const ph = pop.offsetHeight || 220;
+    const sx = screenPt ? screenPt.x + 16 : 24;
+    const sy = screenPt ? screenPt.y - 20 : 80;
+    pop.style.left = Math.max(12, Math.min(stage.clientWidth - pw - 12, sx)) + 'px';
+    pop.style.top = Math.max(12, Math.min(stage.clientHeight - ph - 52, sy)) + 'px';
+}
+
+window.startShiftMode = function(info) {
+    shiftState = { ...info, toPosId: '' };
+    closeClickPopover();
+    document.getElementById('rack3dPanel').classList.remove('is-open');
+    document.getElementById('shiftFromLabel').innerHTML = `From: <strong>${escapeHtml(info.loc)}</strong> (${escapeHtml(info.sku)} &middot; ${info.qty})`;
+    document.getElementById('shiftQtyInput').value = info.qty;
+    document.getElementById('shiftQtyInput').max = info.qty;
+
+    // Populate destination dropdown with ALL real positions from current warehouse scene
+    const sel = document.getElementById('shiftToSelect');
+    const racksRaw = (sceneData && sceneData.racks) ? sceneData.racks : [];
+    const racksList = Array.isArray(racksRaw) ? racksRaw : Object.values(racksRaw);
+    const opts = ['<option value="">Click target in 3D or select...</option>'];
+    racksList.forEach(rk => {
+        (rk.positions || []).forEach(p => {
+            if (String(p.id) === String(info.posId)) return;
+            if (String(p.position_status || '').toLowerCase() === 'blocked') return;
+            const q = parseFloat(p.qty_sum || 0);
+            opts.push(`<option value="${p.id}">${escapeHtml(rk.rack_code)} · ${escapeHtml(p.location_code)} (${q > 0 ? q + ' qty' : 'Empty'})</option>`);
+        });
+    });
+    sel.innerHTML = opts.join('');
+    document.getElementById('wims3dShiftBar').classList.add('is-open');
+};
+
+function pickShiftTargetFrom3D(hit) {
+    if (!shiftState) return;
+    let targetPosId = hit.positionId;
+    if (!targetPosId) {
+        const meta = rackMetaMap[hit.rackId];
+        const emptyPos = (meta && meta.rack.positions || []).find(p =>
+            String(p.id) !== String(shiftState.posId) &&
+            String(p.position_status || '').toLowerCase() !== 'blocked' &&
+            parseFloat(p.qty_sum || 0) === 0
+        );
+        if (emptyPos) targetPosId = emptyPos.id;
+    }
+    if (!targetPosId || String(targetPosId) === String(shiftState.posId)) return;
+    shiftState.toPosId = String(targetPosId);
+    document.getElementById('shiftToSelect').value = String(targetPosId);
+    highlightPositionObject(hit.pickedObj || rackGroups[hit.rackId], 0x22c55e, true);
+}
+
+window.cancelShiftMode = function() {
+    shiftState = null;
+    if (targetOutline && scene) { scene.remove(targetOutline); targetOutline = null; }
+    document.getElementById('wims3dShiftBar').classList.remove('is-open');
+};
+
+window.executeVisualShift = async function() {
+    if (!shiftState) return;
+    const toPosId = parseInt(document.getElementById('shiftToSelect').value || shiftState.toPosId || '0', 10);
+    const qty = parseFloat(document.getElementById('shiftQtyInput').value || '0');
+    if (!toPosId || qty <= 0) {
+        alert('Please select a target rack/position and enter a valid quantity.');
+        return;
+    }
+    const btn = document.getElementById('confirmShiftBtn');
+    btn.disabled = true;
+    btn.textContent = 'Shifting...';
+    try {
+        const idemKey = 'vis-shift-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        const res = await fetch(baseUrl + '/api/v1/inventory/transfers', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Idempotency-Key': idemKey
+            },
+            body: JSON.stringify({
+                from_position_id: parseInt(shiftState.posId, 10),
+                to_position_id: toPosId,
+                product_id: parseInt(shiftState.productId, 10),
+                client_id: parseInt(shiftState.clientId || 0, 10),
+                batch_id: parseInt(shiftState.batchId || 0, 10),
+                hu_id: parseInt(shiftState.huId || 0, 10),
+                qty: qty,
+                status: 'available'
+            })
+        });
+        const j = await res.json();
+        if (!res.ok || !j.success) {
+            alert('Shift failed: ' + (j.error || j.message || res.statusText));
+            return;
+        }
+        cancelShiftMode();
+        if (positionOutline && scene) { scene.remove(positionOutline); positionOutline = null; }
+        await load3dScene(true);
+    } catch (err) {
+        alert('Network error while shifting box.');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm Shift';
+    }
+};
+
 function clearRackSelection() {
     selectedRackId = null;
     selectedRackPayload = null;
     if (selectionOutline && scene) { scene.remove(selectionOutline); selectionOutline = null; }
+    if (positionOutline && scene) { scene.remove(positionOutline); positionOutline = null; }
+    if (targetOutline && scene) { scene.remove(targetOutline); targetOutline = null; }
+    closeClickPopover();
+    cancelShiftMode();
     document.getElementById('wims3dCallout').style.display = 'none';
     document.getElementById('rack3dPanel').classList.remove('is-open');
 }
 
-async function selectRack(rackId, focusCam = false, focusPositionId = null) {
+async function selectRack(rackId, focusCam = false, focusPositionId = null, clickScreenPt = null) {
     selectedRackId = rackId;
     const grp = rackGroups[rackId];
     const meta = rackMetaMap[rackId];
@@ -874,7 +1091,12 @@ async function selectRack(rackId, focusCam = false, focusPositionId = null) {
         switchRackTab(activeTab);
         if (focusPositionId && selectedRackPayload.positions) {
             const matched = selectedRackPayload.positions.find(p => String(p.id) === String(focusPositionId));
-            if (matched) window.showPosInElevatedCard(matched);
+            if (matched) {
+                window.showPosInElevatedCard(matched);
+                showAnchoredPopover(clickScreenPt, matched, r.rack_code || ('R-' + rackId));
+            }
+        } else {
+            closeClickPopover();
         }
     } catch (err) {
         document.getElementById('rack3dDetailBody').innerHTML = '<div class="alert alert-danger mb-0">Failed to load rack details.</div>';
